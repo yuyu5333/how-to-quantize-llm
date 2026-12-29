@@ -4,7 +4,7 @@
 
 This guide follows the same question from a single dot product to a packed checkpoint. Each lesson gives you a number to predict, a small experiment to run or a real export to inspect.
 
-[Start with eight weights](lessons/01-rounding.md) · [Choose a toolkit](README.md#choose-a-quantization-toolkit) · [Inspect public configurations](models/README.md) · [Compare FP4 and FP8 formats](lessons/07-nvfp4.md) · [Audit the 27B checkpoint](cases/qwen-27b/README.md)
+[Start with eight weights](lessons/01-rounding.md) · [Methods and research](research/README.md) · [Choose a toolkit](README.md#choose-a-quantization-toolkit) · [Inspect public configurations](models/README.md) · [Compare FP4 and FP8 formats](lessons/07-nvfp4.md) · [Audit the 27B checkpoint](cases/qwen-27b/README.md)
 
 ![Qwen3.8-27B full package size in GiB and top-1 agreement with BF16 for BF16, FP8 and AWQ NVFP4](cases/qwen-27b/comparison.svg)
 
@@ -60,6 +60,20 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.01
 | [MXFP8](lessons/09-mxfp8.md) | E4M3 or E5M2 | 32 | E8M0 | 33 |
 
 The [encoder](quantlab/formats.py) prints the data bytes, scale bytes and reconstructed values for a selected format. These are finite-number reference examples with linear storage. The byte counts exclude hardware alignment and file headers.
+
+## Quantization methods and research
+
+The [research guide](research/README.md) groups **34 papers and technical reports** by the question they help answer. Use the [searchable CSV catalog](research/papers.csv) to look up a method, first submission year or paper title.
+
+| Question | Reading path |
+| --- | --- |
+| Which weights need more precision? | [RTN, GPTQ, AWQ, SpQR and codebooks](research/README.md#weight-reconstruction) |
+| How can we handle outliers? | [Mixed precision, smoothing and rotations](research/README.md#activations-and-outliers) |
+| What changes when the scale format changes? | [FP4, FP8 and block scaling](research/README.md#fp4-and-fp8-formats) |
+| What if a few experts see most tokens? | [MoE calibration and allocation](research/README.md#mixture-of-experts) |
+| What limits long-context throughput? | [KV cache and serving](research/README.md#kv-cache-and-serving) |
+| When is training worth the cost? | [QAT, QLoRA, ternary weights and distillation](research/README.md#training-and-distillation) |
+| What should calibration cover beyond text? | [Vision transformers, diffusion and vision-language models](research/other-models.md) |
 
 ## Choose a quantization toolkit
 

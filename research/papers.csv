@@ -1,0 +1,35 @@
+Topic,Method,Year,Title,Source
+Weight reconstruction,GPTQ,2022,GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers,https://arxiv.org/abs/2210.17323
+Weight reconstruction,AWQ,2023,AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration,https://arxiv.org/abs/2306.00978
+Weight reconstruction,SpQR,2023,SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression,https://arxiv.org/abs/2306.03078
+Weight reconstruction,AQLM,2024,Extreme Compression of Large Language Models via Additive Quantization,https://arxiv.org/abs/2401.06118
+Weight reconstruction,QuIP#,2024,QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks,https://arxiv.org/abs/2402.04396
+Activations and outliers,LLM.int8(),2022,LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale,https://arxiv.org/abs/2208.07339
+Activations and outliers,ZeroQuant,2022,ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers,https://arxiv.org/abs/2206.01861
+Activations and outliers,SmoothQuant,2022,SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models,https://arxiv.org/abs/2211.10438
+Activations and outliers,OmniQuant,2023,OmniQuant: Omnidirectionally Calibrated Quantization for Large Language Models,https://arxiv.org/abs/2308.13137
+Activations and outliers,QuaRot,2024,QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs,https://arxiv.org/abs/2404.00456
+Activations and outliers,SpinQuant,2024,SpinQuant: LLM quantization with learned rotations,https://arxiv.org/abs/2405.16406
+FP4 and FP8 formats,FP8 Formats for Deep Learning,2022,FP8 Formats for Deep Learning,https://arxiv.org/abs/2209.05433
+FP4 and FP8 formats,Microscaling Data Formats,2023,Microscaling Data Formats for Deep Learning,https://arxiv.org/abs/2310.10537
+FP4 and FP8 formats,LLM-FP4,2023,LLM-FP4: 4-Bit Floating-Point Quantized Transformers,https://arxiv.org/abs/2310.16836
+FP4 and FP8 formats,Four Over Six,2025,Four Over Six: More Accurate NVFP4 Quantization with Adaptive Block Scaling,https://arxiv.org/abs/2512.02010
+FP4 and FP8 formats,MXFP4 for LLM Inference,2026,MXFP4 for LLM Inference: Complementary Post-Training Quantization Techniques and Their Interactions,https://arxiv.org/abs/2611.32873
+Mixture of experts,Mixture Compressor,2024,Mixture Compressor for Mixture-of-Experts LLMs Gains More,https://arxiv.org/abs/2410.06270
+Mixture of experts,MoEQuant,2025,MoEQuant: Enhancing Quantization for Mixture-of-Experts Large Language Models via Expert-Balanced Sampling and Affinity Guidance,https://arxiv.org/abs/2505.03804
+KV cache and serving,Atom,2023,Atom: Low-bit Quantization for Efficient and Accurate LLM Serving,https://arxiv.org/abs/2310.19102
+KV cache and serving,KVQuant,2024,KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization,https://arxiv.org/abs/2401.18079
+KV cache and serving,KIVI,2024,KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache,https://arxiv.org/abs/2402.02750
+KV cache and serving,QServe,2024,QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving,https://arxiv.org/abs/2405.04532
+Training and distillation,Learned Step Size Quantization,2019,Learned Step Size Quantization,https://arxiv.org/abs/1902.08153
+Training and distillation,QLoRA,2023,QLoRA: Efficient Finetuning of Quantized LLMs,https://arxiv.org/abs/2305.14314
+Training and distillation,LLM-QAT,2023,LLM-QAT: Data-Free Quantization Aware Training for Large Language Models,https://arxiv.org/abs/2305.17888
+Training and distillation,BitNet b1.58,2024,The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits,https://arxiv.org/abs/2402.17764
+Training and distillation,ParetoQ,2025,ParetoQ: Improving Scaling Laws in Extremely Low-bit LLM Quantization,https://arxiv.org/abs/2502.02631
+Training and distillation,NVFP4 quantization-aware distillation,2026,Quantization-Aware Distillation for NVFP4 Inference Accuracy Recovery,https://arxiv.org/abs/2601.20088
+Vision transformers,PTQ4ViT,2021,PTQ4ViT: Post-training quantization for vision transformers with twin uniform quantization,https://arxiv.org/abs/2111.12293
+Vision transformers,FQ-ViT,2021,FQ-ViT: Post-Training Quantization for Fully Quantized Vision Transformer,https://arxiv.org/abs/2111.13824
+Diffusion models,Q-Diffusion,2023,Q-Diffusion: Quantizing Diffusion Models,https://arxiv.org/abs/2302.04304
+Diffusion models,PTQD,2023,PTQD: Accurate Post-Training Quantization for Diffusion Models,https://arxiv.org/abs/2305.10657
+Vision-language models,Q-VLM,2024,Q-VLM: Post-training Quantization for Large Vision-Language Models,https://arxiv.org/abs/2410.08119
+Vision-language models,MBQ,2024,MBQ: Modality-Balanced Quantization for Large Vision-Language Models,https://arxiv.org/abs/2412.19509
