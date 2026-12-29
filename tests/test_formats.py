@@ -12,10 +12,39 @@ from quantlab.formats import (
     encode,
     mx_scale,
     nearest,
+    reconstruction_error,
 )
 
 
 class FloatTests(unittest.TestCase):
+    def test_fp4_clipping_control(self):
+        for peak, count, clipped_sse in [(12, 4, 144.0), (6, 0, 0.0)]:
+            values = EXAMPLE[:16] + [-0.5, 1.0, 3.0, peak] * 4
+            row = encode(values, "fp4")
+            clipped, outside, inside = reconstruction_error(values, row)
+            self.assertEqual((clipped, outside, inside), (count, clipped_sse, 0.5625))
+            self.assertEqual(
+                outside + inside,
+                sum((x - y) ** 2 for x, y in zip(values, row.decode())),
+            )
+
+    def test_clipping_uses_each_blocks_representable_range(self):
+        # Negative overflow clips as well. Both finite endpoints fit exactly.
+        values = [-512, -448, 448, 512]
+        self.assertEqual(
+            reconstruction_error(values, encode(values, "fp8")), (2, 8192, 0)
+        )
+        self.assertEqual(
+            reconstruction_error(values, encode(values, "mxfp8")), (0, 0, 0)
+        )
+        values = [6.0] * 32 + [12.0]
+        self.assertEqual(
+            reconstruction_error(values, encode(values, "mxfp4")), (0, 0, 0)
+        )
+        self.assertEqual(
+            reconstruction_error(EXAMPLE, encode(EXAMPLE, "nvfp4")), (0, 0, 1)
+        )
+
     def test_positive_codebooks(self):
         self.assertEqual(E2M1, (0, 0.5, 1, 1.5, 2, 3, 4, 6))
         self.assertEqual((E4M3[1], E4M3[8], E4M3[-1]), (2**-9, 2**-6, 448))

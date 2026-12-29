@@ -17,7 +17,15 @@
               "type": "int"
             }
           }
-        }
+        },
+        "ignore": [
+          "re:.*self_attn.*",
+          "re:.*shared_experts.*",
+          "re:.*mlp\\.(gate|up|gate_up|down)_proj.*",
+          "re:.*lm_head.*",
+          "re:vision_tower.*",
+          "re:mm_projector.*"
+        ]
       }
     }
   }

@@ -16,8 +16,12 @@ def fp8_tile(rows):
 
 def run(fields):
     q = fields["quantization_config"]
+    if q.get("quant_method") != "fp8" or q.get("activation_scheme") != "dynamic":
+        raise ValueError("Expected quant_method=fp8 and activation_scheme=dynamic")
     if (fields["expert_dtype"], q["fmt"], q["scale_fmt"]) != ("fp4", "e4m3", "ue8m0"):
         raise ValueError("Expected the published mixed-precision declarations")
+    if q["weight_block_size"] != [128, 128]:
+        raise ValueError("The two-tile example requires weight_block_size=[128, 128]")
     m, k = q["weight_block_size"]
     expert = vectors(11, m, k)
     companion = vectors(12, m, k)

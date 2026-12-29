@@ -28,7 +28,37 @@ The [experiment](../../quantlab/cases/deepseek.py) uses deterministic [input gen
 | INT4 / 64 | 8,192 | 512 | 25,089 | 20.7871 |
 | INT4 / 32 | 8,192 | 1,024 | 25,601 | 16.5377 |
 
-The code and scale columns count the expert alone. The pair includes both tiles. For each input `x` we compare the decoded expert's product with the FP16 product. Pool squared residuals across all 1,024 output coordinates, divide by the pooled squared reference outputs, take the square root and multiply by 100. The zero in the first row applies to the expert. The fixed companion has a separate **2.51%** relative weight error.
+**Pair bytes include the fixed 16,385-byte FP8 companion. Expert error excludes it.** The code and scale columns count the expert alone. For each input `x` we compare the decoded expert's product with the FP16 product. Pool squared residuals across all 1,024 output coordinates, divide by the pooled squared reference outputs, take the square root and multiply by 100. The zero in the first row applies to the expert. The fixed companion has a separate **2.51%** relative weight error.
+
+## Change only the MXFP4 scale policy
+
+The table uses [the lab's round-up policy](../../lessons/08-mxfp4.md#cross-a-boundary). For a group peak `A > 0`, the scale is `2^ceil(log2(A / 6))`. The encoder rounds each normalized weight to the nearest E2M1 value, breaks ties toward an even code and saturates at ±6. The synthetic generator draws an amplitude every 32 values, exactly where MXFP4 starts a new block. An INT4 group of 64 spans two of those draws.
+
+Keep these inputs and the E2M1 rounding rule fixed. Try exponent alignment on the same nonzero blocks.
+
+```python
+from math import floor, log2
+from quantlab.cases.common import errors, project, relative_error, vectors
+from quantlab.formats import E2M1, decode_element, nearest
+
+def align(row):
+    restored = []
+    for start in range(0, len(row), 32):
+        block = row[start:start + 32]
+        scale = 2 ** floor(log2(max(map(abs, block)))) / 4
+        codes = [nearest(x / scale, E2M1) for x in block]
+        restored.extend(decode_element(c, E2M1) * scale for c in codes)
+    return restored
+
+weights = vectors(11, 128, 128)
+inputs = vectors(13, 8, 128)
+reference = project(weights, inputs)
+trial = project([align(row) for row in weights], inputs)
+error = relative_error([errors(a, b) for a, b in zip(reference, trial)])
+print(f"Expert error: {error:.4f}%")
+```
+
+Changing the scale policy moves the expert error from **15.9556% to 16.0587%** at the same 25,089 bytes per pair. Both values are below 20.7871% for INT4 / 64 on these probes. This ordering can change with the weight distribution or block boundaries. It says nothing about full-model accuracy.
 
 ## Follow the scale bytes
 

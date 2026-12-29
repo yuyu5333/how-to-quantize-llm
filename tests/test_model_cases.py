@@ -3,10 +3,11 @@ import io
 import json
 import math
 import unittest
+from copy import deepcopy
 from xml.etree import ElementTree
 
 from quantlab.cases import deepseek, glm, minimax
-from quantlab.cases.__main__ import CASES, ROOT, artifacts, table
+from quantlab.cases.__main__ import CASES, ROOT, artifacts, compare_fields, table
 from quantlab.cases.common import errors, int4, relative_error, vectors
 from quantlab.linear import encode
 
@@ -47,6 +48,45 @@ class ModelCases(unittest.TestCase):
                     ),
                     len(study.observations),
                 )
+
+    def test_reject_inconsistent_case_assumptions(self):
+        for case, path, value in [
+            ("deepseek", "quantization_config.quant_method", "int8"),
+            ("glm", "moe_layer_freq", 2),
+            (
+                "kimi",
+                "text_config.quantization_config.config_groups.group_0.weights.symmetric",
+                False,
+            ),
+            ("minimax", "text_config.moe_layer_freq", [0] * 60),
+        ]:
+            with self.subTest(case=case):
+                fields = deepcopy(self.fields[case])
+                current = fields
+                *parents, field = path.split(".")
+                for parent in parents:
+                    current = current[parent]
+                current[field] = value
+                with self.assertRaisesRegex(ValueError, field):
+                    CASES[case][1](fields)
+
+    def test_compare_fields_validates_only_the_excerpt(self):
+        selected = {"text_config": {"symmetric": True, "ignore": ["head"]}}
+        compare_fields(
+            selected,
+            {"other": 5, "text_config": {**selected["text_config"], "extra": 8}},
+        )
+        for wrong in (False, 1, None):
+            with self.assertRaisesRegex(ValueError, "text_config.symmetric"):
+                compare_fields(selected, {"text_config": {"symmetric": wrong}})
+        for wrong in ({}, {"ignore": []}, {"ignore": ["another"]}):
+            with self.assertRaisesRegex(ValueError, "text_config.ignore"):
+                compare_fields(selected, {"text_config": {"symmetric": True, **wrong}})
+
+    def test_routing_mask_checks_types_order_and_length(self):
+        for mask in ([False, True], [1, 0], [0], None):
+            with self.subTest(mask=mask), self.assertRaisesRegex(ValueError, "mask"):
+                compare_fields({"mask": [0, 1]}, {"mask": mask})
 
     def test_error_is_pooled_before_normalization(self):
         self.assertAlmostEqual(relative_error([errors([3], [0]), errors([4], [4])]), 60)

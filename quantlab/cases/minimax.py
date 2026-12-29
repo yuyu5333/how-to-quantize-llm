@@ -31,6 +31,13 @@ def mix(bank, x, active):
 
 def run(fields):
     meta = inspect(fields)
+    if (
+        meta["routed_layers"] != 57
+        or fields["text_config"]["moe_layer_freq"] != [0] * 3 + [1] * 57
+    ):
+        raise ValueError(
+            "Expected moe_layer_freq with three dense and 57 routed layers"
+        )
     stored, active = meta["experts_per_layer"], meta["selected_per_token"]
     width, outputs = 128, 4
     if active != 4 or stored % active:
