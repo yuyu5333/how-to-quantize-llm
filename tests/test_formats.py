@@ -3,6 +3,7 @@ import unittest
 from dataclasses import replace
 
 from quantlab.formats import (
+    COMPARISON,
     E2M1,
     E4M3,
     E5M2,
@@ -33,6 +34,19 @@ class FloatTests(unittest.TestCase):
         self.assertEqual(encode(values, "fp4").data, bytes.fromhex("20 42 64 76"))
         self.assertEqual(encode([-0.25], "fp4").data, b"\x08")
         self.assertEqual([nearest(x, E4M3) for x in (1.0625, 1.1875)], [56, 58])
+
+    def test_plain_fp8_has_no_scale_or_padding(self):
+        self.assertEqual(COMPARISON, ("fp8", "nvfp4", "mxfp4", "mxfp8"))
+        for kind, data in [("fp8", "20 38 b0"), ("fp8-e5m2", "30 3c b8")]:
+            values = [0.125, 1.0, -0.5]
+            row = encode(values, kind)
+            self.assertEqual(row.data, bytes.fromhex(data))
+            self.assertEqual((row.scales, row.global_bytes), (b"", b""))
+            self.assertEqual(row.decode(), values)
+        self.assertEqual(encode([512], "fp8").decode(), [448])
+        block = encode([512], "mxfp8")
+        self.assertEqual(block.steps(), [2.0])
+        self.assertEqual(block.decode(), [512])
 
     def test_mx_scale_boundaries(self):
         for maximum in (6, 448, 57344):
@@ -71,6 +85,8 @@ class FloatTests(unittest.TestCase):
     def test_example_payloads(self):
         for kind, size, scales in [
             ("fp4", 16, ""),
+            ("fp8", 32, ""),
+            ("fp8-e5m2", 32, ""),
             ("nvfp4", 22, "667e"),
             ("mxfp4", 17, "80"),
             ("mxfp8", 33, "7a"),

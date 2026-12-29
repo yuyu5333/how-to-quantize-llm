@@ -1,10 +1,25 @@
-# 09 · MXFP8 · Same block, more levels
+# 09 · FP8 and MXFP8 · What does the extra byte buy?
+
+## Plain FP8
+
+This example stores each [FP8 element](https://arxiv.org/abs/2209.05433) directly. With E4M3 or E5M2, 32 values occupy **32 bytes**. There is no shared scale or block padding. The default comparison uses E4M3 for both FP8 and MXFP8.
+
+```bash
+python3 -m quantlab.formats --format fp8
+python3 -m quantlab.formats --format fp8-e5m2
+```
+
+In E4M3, the first value, 0.125, is stored as `0x20`. A value of 512 exceeds the largest finite magnitude of 448 and saturates in this example. MXFP8 can represent 512 exactly with an E4M3 code for 256 and a shared scale of 2.
+
+## MXFP8
 
 MXFP8 keeps the 32-element blocks and E8M0 scales from [MXFP4](08-mxfp4.md). Each element now has eight bits. The [OCP MX specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf) defines two FP8 choices. The demo uses E4M3 by default and exposes E5M2 separately.
 
-| Format | Largest finite magnitude | Smallest positive subnormal | Bytes for 32 values plus scale |
+| Format | Element maximum | Smallest positive element | Bytes for 32 values |
 | --- | ---: | ---: | ---: |
 | MXFP4 E2M1 | 6 | 0.5 | 17 |
+| FP8 E4M3 | 448 | 2⁻⁹ | 32 |
+| FP8 E5M2 | 57,344 | 2⁻¹⁶ | 32 |
 | MXFP8 E4M3 | 448 | 2⁻⁹ | 33 |
 | MXFP8 E5M2 | 57,344 | 2⁻¹⁶ | 33 |
 
