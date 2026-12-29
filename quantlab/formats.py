@@ -137,11 +137,16 @@ def main():
         "--format", choices=FORMATS, help="inspect one format in detail"
     )
     parser.add_argument(
-        "--peak", type=float, default=12, help="last value in each large quartet"
+        "--peak",
+        type=float,
+        default=12,
+        help="set the last value in each [-0.5, 1, 3, peak] group (default 12). "
+        "For MXFP4, compare 12.00 and 12.01 to see the scale double.",
     )
     args = parser.parse_args()
     if not 0 <= args.peak <= 3.4e38:
         parser.error("choose a finite nonnegative peak within the FP32 range")
+    # Four entries change together. All 32 values share one MXFP4 scale.
     values = EXAMPLE[:16] + [-0.5, 1, 3, args.peak] * 4
     print("Input (each quartet repeats four times):", values[:4], values[16:20])
     print("format         codes  scales  global  total      RMSE  scale bytes (hex)")

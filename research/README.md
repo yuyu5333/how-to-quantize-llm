@@ -57,7 +57,7 @@ A format defines representable values. A quantizer decides which scale and codes
 | [Four Over Six](https://arxiv.org/abs/2512.02010) · 2025 | Adapt how blocks use the upper levels of the NVFP4 grid | Compare block errors when a peak is placed near four or six on the grid. |
 | [MXFP4 for LLM Inference](https://arxiv.org/abs/2611.32873) · 2026 | Studies interactions among scale choice, rotation and error correction | Repeat the same ablations for MXFP4 and NVFP4 before transferring a recipe. |
 
-**First comparison.** Run `python3 -m quantlab.formats --format mxfp4 --peak 12`, then repeat with `--peak 12.01`. The example's covering scale crosses a power-of-two boundary. Trace the other 31 elements before changing the codebook. [NVFP4](../lessons/07-nvfp4.md) · [MXFP4](../lessons/08-mxfp4.md) · [MXFP8](../lessons/09-mxfp8.md)
+**First comparison.** Run `python3 -m quantlab.formats --format mxfp4 --peak 12`, then repeat with `--peak 12.01`. The example's covering scale crosses a power-of-two boundary. Trace the [28 unchanged inputs](../lessons/08-mxfp4.md#cross-a-boundary) before changing the codebook. [NVFP4](../lessons/07-nvfp4.md) · [MXFP4](../lessons/08-mxfp4.md) · [MXFP8](../lessons/09-mxfp8.md)
 
 ## Mixture of experts
 

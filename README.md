@@ -70,12 +70,23 @@ Try `python3 -m quantlab --group-size 2`. On this input, the extra scales cost m
 A dash means the tensor is too small for one complete block. The integer examples use symmetric quantization without stored zero points. Raw FP4 and unscaled FP8 count element codes alone. These logical payloads exclude padding, alignment and file headers.
 
 ```bash
+# Recalculate the table above, including the bytes used by scales.
 python3 -m quantlab.storage
+
+# Compare rounding errors on the same 32 sample weights.
 python3 -m quantlab.formats
+
+# The last 16 weights repeat [-0.5, 1.0, 3.0, peak] four times.
+# Set peak to 12.00. The largest FP4 value is 6, so a scale of 2 fits exactly.
+python3 -m quantlab.formats --format mxfp4 --peak 12.00
+
+# Raise peak by 0.01. The next power-of-two scale is 4.
 python3 -m quantlab.formats --format mxfp4 --peak 12.01
 ```
 
-The [storage calculator](quantlab/storage.py) separates data and scale bytes. The [floating-point lab](quantlab/formats.py) shows how rounding affects a 32-value vector. [Try the integer lab](lessons/02-grouping.md) to change group sizes.
+**Watch the unchanged weight 1.0.** The 32 weights share one scale. When `Steps` doubles from `[2.0]` to `[4.0]`, that weight decodes to 0.0 instead of 1.0. [See the rounding step](lessons/08-mxfp4.md#cross-a-boundary).
+
+[Storage calculator](quantlab/storage.py) · [Floating-point lab](quantlab/formats.py) · [Integer lab](lessons/02-grouping.md)
 
 ## Quantization methods and research
 
