@@ -22,9 +22,12 @@ class ReportTests(unittest.TestCase):
         total, packed = 27_781_427_952, 24_806_453_248
         payload = packed // 2 + packed // 16 + 606 * 8 + (total - packed) * 2
         self.assertEqual(payload, 19_903_584_208)
+        extra_bf16 = (total - packed) * 12 // 8
+        self.assertEqual(extra_bf16, 4_462_462_056)
+        self.assertEqual(total // 2 + extra_bf16 + packed // 16 + 606 * 8, payload)
         self.assertEqual(payload + 23_712_992, 19_927_297_200)
 
     def test_chart_is_current(self):
         svg = render_chart()
         ElementTree.fromstring(svg)
-        self.assertEqual(svg, (CASE / "comparison.svg").read_text(encoding="utf-8"))
+        self.assertEqual(svg.encode("utf-8"), (CASE / "comparison.svg").read_bytes())

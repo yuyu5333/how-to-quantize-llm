@@ -18,6 +18,24 @@ CASES = {
 ROOT = Path(__file__).resolve().parents[2] / "cases"
 
 
+def compare_fields(selected, config, path=""):
+    """Compare a case excerpt to a local config, allowing extra publisher fields."""
+    # Python would otherwise accept True as 1 in a routing mask.
+    if type(config) is not type(selected):
+        raise ValueError(f"Wrong type for config field {path or '<root>'}")
+    if isinstance(selected, dict):
+        for key, expected in selected.items():
+            child = f"{path}.{key}" if path else key
+            if key not in config:
+                raise ValueError(f"Missing config field {child}")
+            compare_fields(expected, config[key], child)
+    elif isinstance(selected, list) and len(config) == len(selected):
+        for i, (expected, actual) in enumerate(zip(selected, config)):
+            compare_fields(expected, actual, f"{path}[{i}]")
+    elif selected != config:
+        raise ValueError(f"Config field {path} differs from the excerpt")
+
+
 def csv_text(records):
     stream = io.StringIO()
     writer = csv.DictWriter(stream, fieldnames=list(records[0]), lineterminator="\n")
@@ -61,7 +79,14 @@ def artifacts(study):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=[*CASES, "all"])
+    parser.add_argument(
+        "case", choices=[*CASES, "all"], help="one synthetic case or all four"
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        help="compare one case's selected fields to a local publisher config.json",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--write", action="store_true", help="replace the two CSV files and chart"
@@ -69,14 +94,23 @@ def main():
     mode.add_argument(
         "--check",
         action="store_true",
-        help="verify the saved artifacts and README table",
+        help="check local assumptions, both CSV files, the chart, summary table and source link",
     )
     args = parser.parse_args()
+    if args.config and args.case == "all":
+        parser.error("--config requires a single case")
     for key in CASES if args.case == "all" else [args.case]:
         folder, build = CASES[key]
         case = ROOT / folder
-        source = json.loads((case / "source.json").read_text(encoding="utf-8"))
-        study = build(source["fields"])
+        try:
+            source = json.loads((case / "source.json").read_text(encoding="utf-8"))
+            if args.config:
+                supplied = json.loads(args.config.read_text(encoding="utf-8"))
+                compare_fields(source["fields"], supplied)
+                print(f"{key}: all excerpt fields match the supplied configuration.")
+            study = build(source["fields"])
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            parser.error(f"{folder}: invalid configuration ({exc})")
         print(study.title)
         print(study.subtitle)
         print(table(study.results), end="\n\n")
@@ -91,6 +125,10 @@ def main():
             guide = (case / "README.md").read_text(encoding="utf-8")
             if table(study.results) not in guide or source["url"] not in guide:
                 parser.error(f"Check the table or source link in {folder}/README.md")
+    if args.check:
+        print(
+            "Local synthetic checks passed. Use python3 -m quantlab.report for archived Qwen results."
+        )
 
 
 if __name__ == "__main__":

@@ -66,7 +66,7 @@ def main() -> None:
     for name, size, n, same, correct, nll in summary():
         print(f"{name:7} {size:6.2f}  {same / n:10.2%}  {correct / n:11.2%}  {nll:.4f}")
     if args.plot:
-        (CASE / "comparison.svg").write_text(render_chart(), encoding="utf-8")
+        (CASE / "comparison.svg").write_bytes(render_chart().encode("utf-8"))
 
 
 if __name__ == "__main__":

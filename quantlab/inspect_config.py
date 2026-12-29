@@ -23,12 +23,23 @@ def routed_layers(text):
 
 def inspect(config):
     """Extract only recognized fields. Leave unspecified or ambiguous layouts open."""
+    if not isinstance(config, dict):
+        raise TypeError("Expected a JSON object")
+    excerpt = isinstance(config.get("url"), str) and isinstance(
+        config.get("fields"), dict
+    )
+    if excerpt:
+        config = config["fields"]
     text = config.get("text_config", config)
+    if not isinstance(text, dict):
+        raise TypeError("Expected text_config to be an object")
+    vision = "vision_config" in config
     count = text.get("n_routed_experts", text.get("num_local_experts"))
     layers = routed_layers(text)
     result = {
+        "input_kind": "excerpt" if excerpt else "config",
         "text_config": "nested" if "text_config" in config else "top-level",
-        "vision_config_present": "vision_config" in config,
+        "vision_config_present": None if excerpt and not vision else vision,
         "experts_per_layer": count,
         "selected_per_token": text.get("num_experts_per_tok"),
         "routed_layers": layers,
@@ -45,31 +56,54 @@ def inspect(config):
         quant = section.get("quantization_config")
         if not isinstance(quant, dict):
             continue
-        entry = {"location": location}
-        for key in ("quant_method", "format", "weight_block_size", "scale_fmt"):
+        entry = {}
+        for key in (
+            "quant_method",
+            "format",
+            "fmt",
+            "weight_block_size",
+            "scale_fmt",
+            "activation_scheme",
+            "ignore",
+            "exclusions",
+            "modules_to_not_convert",
+        ):
             if key in quant:
                 entry[key] = quant[key]
+        groups = []
         for group in (quant.get("config_groups") or {}).values():
             weights = group.get("weights") or {}
-            entry.setdefault("weight_groups", []).append(
-                {
-                    k: weights[k]
-                    for k in ("num_bits", "type", "group_size")
-                    if k in weights
-                }
-            )
-        formats.append(entry)
+            group_fields = {
+                k: weights[k]
+                for k in ("num_bits", "type", "group_size", "symmetric")
+                if k in weights
+            }
+            groups.append(group_fields)
+        if groups and (entry or any(groups)):
+            entry["weight_groups"] = groups
+        if entry:
+            formats.append({"location": location, **entry})
     result["declared_quantization"] = formats
+    if formats:
+        result["quantization_evidence"] = "declared"
+    elif excerpt:
+        result["quantization_evidence"] = "none recognized in excerpt"
+    else:
+        result["quantization_evidence"] = "none recognized in config"
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("config", type=Path, help="path to config.json")
+    parser.add_argument(
+        "config", type=Path, help="local config.json or case source.json"
+    )
     args = parser.parse_args()
-    with args.config.open(encoding="utf-8") as f:
-        config = json.load(f)
-    print(json.dumps(inspect(config), indent=2))
+    try:
+        config = json.loads(args.config.read_text(encoding="utf-8"))
+        print(json.dumps(inspect(config), indent=2))
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        parser.error(f"Cannot inspect configuration ({exc})")
 
 
 if __name__ == "__main__":

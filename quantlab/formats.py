@@ -131,6 +131,22 @@ def encode(values: Sequence[float], kind: str) -> Encoded:
     return Encoded(kind, len(values), bytes(codes), bytes(scales), global_bytes)
 
 
+def reconstruction_error(
+    values: Sequence[float], row: Encoded
+) -> tuple[int, float, float]:
+    """Return the clipped count, clipped SSE and in-range SSE in input units."""
+    if len(values) != row.count:
+        raise ValueError("Input and decoded lengths differ")
+    grid, block = FORMATS[row.kind]
+    scales = row.steps()
+    clipped, in_range = [], []
+    for i, (x, y) in enumerate(zip(values, row.decode())):
+        # Match nearest(): a value exactly at a finite endpoint still fits.
+        outside = abs(x / scales[i // block]) > grid[-1]
+        (clipped if outside else in_range).append((x - y) ** 2)
+    return len(clipped), math.fsum(clipped), math.fsum(in_range)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -149,18 +165,22 @@ def main():
     # Four entries change together. All 32 values share one MXFP4 scale.
     values = EXAMPLE[:16] + [-0.5, 1, 3, args.peak] * 4
     print("Input (each quartet repeats four times):", values[:4], values[16:20])
-    print("format         codes  scales  global  total      RMSE  scale bytes (hex)")
+    print(
+        "format         code B  scale B  global B  total B  clipped       RMSE  scales (hex)"
+    )
     for kind in [args.format] if args.format else COMPARISON:
         row = encode(values, kind)
-        restored = row.decode()
-        rmse = math.sqrt(
-            sum((a - b) ** 2 for a, b in zip(values, restored)) / len(values)
-        )
+        clipped, outside, inside = reconstruction_error(values, row)
+        rmse = math.sqrt((outside + inside) / len(values))
         print(
-            f"{kind:13} {len(row.data):6} {len(row.scales):7} {len(row.global_bytes):7}"
-            f" {row.size():6}  {rmse:8.5f}  {row.scales.hex(' ') or '-'}"
+            f"{kind:13} {len(row.data):7} {len(row.scales):8} {len(row.global_bytes):9}"
+            f" {row.size():8} {clipped:8}  {rmse:9.5f}  {row.scales.hex(' ') or '-'}"
         )
         if args.format:
+            restored = row.decode()
+            print(
+                f"Sum of squared errors: clipped={outside:.8g}, in-range={inside:.8g}"
+            )
             if kind == "mxfp4":
                 print("Format: 32 E2M1 values share one E8M0 scale.")
                 print("Lab scale policy: round max(abs(x)) / 6 up to a power of two.")
@@ -170,8 +190,11 @@ def main():
             print("Data (hex):", row.data.hex(" "))
             if row.global_bytes:
                 print("FP32 multiplier:", struct.unpack("<f", row.global_bytes)[0])
-            print("Steps:", row.steps() if row.scales else "unscaled")
+            print("Dequantization scales:", row.steps() if row.scales else "unscaled")
             print("Reconstructed quartets:", restored[:4], restored[16:20])
+    print(
+        "B = bytes. Clipped counts out-of-range inputs. RMSE includes all 32 weights."
+    )
 
 
 if __name__ == "__main__":

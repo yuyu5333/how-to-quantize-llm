@@ -1,6 +1,6 @@
 # Why does a four-bit 27B model still take 18.56 GiB?
 
-A four-bit estimate for all 27,781,427,952 parameters gives 12.94 GiB. The actual Qwen3.8-27B AWQ NVFP4 package took **18.56 GiB**. Most of the gap comes from parameters that stayed in BF16. We can account for the difference down to the last byte.
+A four-bit estimate for all 27,781,427,952 parameters gives 12.94 GiB. The actual Qwen3.8-27B AWQ NVFP4 package took **18.56 GiB**. Most of the gap comes from parameters that stayed in BF16. The archived totals let us separate the tensor payload from the remaining file overhead.
 
 ![Measured size and top-1 agreement](comparison.svg)
 
@@ -31,6 +31,20 @@ These are archived H20 results. A separate calibration set contained 64 examples
 | Tensor payload | Sum of the four rows | 19,903,584,208 |
 | Headers, metadata and other files | Package minus payload | 23,712,992 |
 | **All files** | **18.56 GiB** | **19,927,297,200** |
+
+**Why add 4.16 GiB when the BF16 tensors occupy 5.54 GiB?** The 12.94 GiB estimate already assigns four bits to every parameter. Each retained BF16 parameter adds twelve more bits. Start from that estimate or sum the components in the table. Adding the full cost of BF16 to the estimate would count those four bits twice.
+
+```python
+total, packed = 27_781_427_952, 24_806_453_248
+baseline = total // 2
+extra_bf16 = (total - packed) * 12 // 8
+payload = baseline + extra_bf16 + packed // 16 + 606 * 2 * 4
+overhead = 19_927_297_200 - payload
+assert payload == 19_903_584_208 and overhead == 23_712_992
+print(f"BF16 increment: {extra_bf16 / 2**30:.2f} GiB")
+```
+
+The overhead is a residual calculated by subtraction. The CSV files let you recompute the comparison, but verifying individual files, loader behavior or peak memory would require the original artifacts and runtime.
 
 Across 18 shards, the payload comprises 606 packed tensors, 606 block-scale tensors, 1,212 global values and 593 BF16 tensors. Of those BF16 tensors, 236 normalization parameters changed to absorb AWQ scaling. The other 357 matched the source bytes. A dtype check alone would miss that distinction.
 

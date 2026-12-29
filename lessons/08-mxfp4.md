@@ -64,9 +64,9 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.00
 python3 -m quantlab.formats --format mxfp4 --peak 12.01
 ```
 
-Look for the shared scale under `Steps`. Under `Reconstructed quartets`, the third entry of the first list corresponds to 0.75. The last three entries of the second list correspond to 1.0, 3.0 and the peak.
+Look for the shared scale under `Dequantization scales`. Under `Reconstructed quartets`, the third entry of the first list corresponds to 0.75. The last three entries of the second list correspond to 1.0, 3.0 and the peak.
 
-| Input peak | Scale byte | Steps | Decoded 0.75 | Decoded 1.0 | Decoded 3.0 | Decoded peak |
+| Input peak | Scale byte | Scale | Decoded 0.75 | Decoded 1.0 | Decoded 3.0 | Decoded peak |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 12.00 | `0x80` | `[2.0]` | 1.0 | 1.0 | 3.0 | 12.0 |
 | 12.01 | `0x81` | `[4.0]` | 0.0 | 0.0 | 4.0 | 12.0 |

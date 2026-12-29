@@ -1,0 +1,3 @@
+# Keep generated artifacts byte-identical even in CRLF working trees.
+cases/**/*.csv text eol=lf
+cases/**/*.svg text eol=lf

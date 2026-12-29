@@ -50,7 +50,7 @@ python3 -m quantlab.formats --format mxfp8 --peak 15
 python3 -m quantlab.formats --format mxfp8-e5m2 --peak 15
 ```
 
-At a peak of 12, round `12 / 448` up to the next power of two. The result is 1/32, stored as `0x7a` (122 − 127 = −5). The first value, 0.125, normalizes to 4. E4M3 encodes 4 as `0x48`. Decoding gives `4 × 1/32 = 0.125`. Every number in this particular vector lands on the grid.
+With this lab's scale policy and a peak of 12, round `12 / 448` up to the next power of two. The result is 1/32, stored as `0x7a` (122 − 127 = −5). The first value, 0.125, normalizes to 4. E4M3 encodes 4 as `0x48`. Decoding gives `4 × 1/32 = 0.125`. Every number in this particular vector lands on the grid.
 
 At a peak of 15, E4M3 can still represent 15 exactly after scaling. E5M2 rounds it to 16. Both vectors occupy **33 bytes**. That is 8.25 bits per value, excluding physical alignment.
 

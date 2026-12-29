@@ -14,6 +14,25 @@ Code `0xa` means −1 in E2M1 and −6 in signed INT4. A buffer can have exactly
 
 The [reference encoder](../quantlab/formats.py) rounds to the nearest finite level, picks an even code at a midpoint, and saturates beyond the endpoints. Try `python3 -m quantlab.formats --format fp4`. With no scales, the value 12 becomes 6.
 
+## Separate clipping from rounding
+
+Change the four copies of the peak and keep the other 28 weights fixed. Raw FP4 has no shared scale, so every unchanged weight keeps its code.
+
+```bash
+# Each 12 exceeds the largest finite magnitude of 6.
+python3 -m quantlab.formats --format fp4 --peak 12
+
+# The endpoint 6 is representable exactly.
+python3 -m quantlab.formats --format fp4 --peak 6
+```
+
+| Peak | Clipped inputs | Squared error outside the range | Squared error inside the range | RMSE |
+| ---: | ---: | ---: | ---: | ---: |
+| 12 | 4 | 144 | 0.5625 | 2.12546 |
+| 6 | 0 | 0 | 0.5625 | 0.13258 |
+
+Each clipped input contributes `(12 − 6)² = 36`. Add the two squared error columns, divide by **all 32 weights** and take the square root to recover RMSE. At peak 6 the remaining error comes from rounding values inside the range. For example, 0.75 lies halfway between 0.5 and 1 and rounds to 1.
+
 ## Add two levels of scaling
 
 In the one-dimensional NVFP4 recipe used here, each 16-element block gets a positive E4M3 scale. All blocks share a single FP32 multiplier M. Some libraries store its reciprocal. Check which convention you are reading before multiplying or dividing.
@@ -28,7 +47,7 @@ Here 448 is the maximum finite E4M3 value and 6 is the maximum E2M1 value. This 
 
 The first 16 entries repeat `[0.125, −0.25, 0.75, 1.5]`. The next 16 repeat `[−0.5, 1, 3, 12]`. The tensor peak is 12, so M is 224.
 
-| Block | Peak | E4M3 scale | Scale byte | Effective step S/M |
+| Block | Peak | E4M3 scale | Scale byte | Dequantization scale S/M |
 | --- | ---: | ---: | --- | ---: |
 | First | 1.5 | 56 | `0x66` | 0.25 |
 | Second | 12 | 448 | `0x7e` | 2 |

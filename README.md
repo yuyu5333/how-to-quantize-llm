@@ -1,38 +1,26 @@
 # How to Quantize an LLM
 
-**Why does a 27B model still take 18.56 GiB at four bits?** In one export, 5.54 GiB went to parameters that stayed in BF16 and another 1.44 GiB went to block scales. The four-bit codes tell only part of the story.
+**Why does a 27B model still take 18.56 GiB at four bits?** Storing every parameter in four bits would take **12.94 GiB**. In the archived Qwen export, keeping some parameters in BF16 added **4.16 GiB** above that estimate. Block scales added **1.44 GiB**. [Follow the remaining bytes](cases/qwen-27b/README.md#reconcile-the-nvfp4-package).
 
 This guide follows the same question from a single dot product to a packed checkpoint. Each lesson gives you a number to predict, a small experiment to run or a real export to inspect.
 
-[Start with eight weights](lessons/01-rounding.md) · [Methods and research](research/README.md) · [Choose a toolkit](README.md#choose-a-quantization-toolkit) · [Inspect public configurations](models/README.md) · [Compare FP4 and FP8 formats](lessons/07-nvfp4.md) · [Audit the 27B checkpoint](cases/qwen-27b/README.md)
+[Run the first experiment](#run-your-first-experiment) · [Methods and research](research/README.md) · [Choose a toolkit](README.md#choose-a-quantization-toolkit) · [Inspect public configurations](models/README.md) · [Compare FP4 and FP8 formats](#compare-quantization-formats) · [Check the 27B package arithmetic](cases/qwen-27b/README.md)
 
 ![Qwen3.8-27B full package size in GiB and top-1 agreement with BF16 for BF16, FP8 and AWQ NVFP4](cases/qwen-27b/comparison.svg)
 
-The chart uses 561 answer positions from 12 held-out multimodal examples. FP8 covered 400 main-model projections and NVFP4 covered 606. [Rebuild the chart and inspect the coverage difference](cases/qwen-27b/README.md).
-
-## Five model case studies
-
-| Model | Experiment | What to check |
-| --- | --- | --- |
-| [Qwen3.8-27B](cases/qwen-27b/README.md) | Archived checkpoint comparison | Reconcile all 18.56 GiB and explain 64 unused scale keys after reload. |
-| [DeepSeek-V4-Flash](cases/deepseek-v4-flash/README.md) | Mixed FP4 and FP8 tiles | Compare MXFP4 with INT4 at exactly 25,089 bytes. |
-| [GLM-5.1](cases/glm-5.1/README.md) | Split and stacked experts | See how 75 missing keys hide 19,200 matrices. |
-| [Kimi-K2.5](cases/kimi-k2.5/README.md) | Packed INT4 conversion | Trace a one-code difference through two rounds of quantization. |
-| [MiniMax-M3](cases/minimax-m3/README.md) | Fixed routing and FP8 activations | Separate the cost of 128 stored experts from four active experts. |
-
-Qwen uses archived measurements. The other four cases use **pinned public configurations and synthetic inputs**. Their tables describe small arithmetic experiments or projected payloads. They cannot establish model accuracy, speed or GPU memory use.
-
-Run `python3 -m quantlab.cases all --check` from the repository root. It recomputes each CSV, chart and table using the standard library. Replace `all` with `deepseek`, `glm`, `kimi` or `minimax` to run one case. Use `--write` instead of `--check` to regenerate the two CSV files and SVG in each selected directory.
+Top-1 agreement measures how often the model chose the same token as BF16 across 561 answer positions in 12 held-out examples. A match can still be wrong. FP8 covered 400 main-model projections and NVFP4 covered 606. [Rebuild the chart and inspect the coverage difference](cases/qwen-27b/README.md).
 
 ## Run your first experiment
 
-The core labs use **Python 3.9+** and its standard library. Clone with GitHub SSH access, then run offline without model weights or a GPU.
+You need Git and **Python 3.9+**. The core labs run offline on a CPU after cloning. They use the standard library and include their own example data.
 
 ```bash
-git clone git@github.com:yuyu5333/how-to-quantize-llm.git
+git clone https://github.com/yuyu5333/how-to-quantize-llm.git
 cd how-to-quantize-llm
 python3 -m quantlab
 ```
+
+Run all subsequent commands from this directory. [Follow the eight weights](lessons/01-rounding.md) through one dot product. The reference stores FP16 inputs and weights and accumulates in Python floats.
 
 The last input is zero. Its weight still sets the scale for the entire row. Watch what changes when the first four weights get their own scale.
 
@@ -43,7 +31,31 @@ The last input is zero. Its weight still sets the scale for the entire row. Watc
 | INT4 per row | 6 B | 0.0000 | 1.1875 |
 | INT4 in groups of four | 8 B | 1.1875 | 0 |
 
-Try `python3 -m quantlab --group-size 2`. On this input, the extra scales cost more bytes **and** give a worse answer. [Work through the rounding](lessons/02-grouping.md).
+Try `python3 -m quantlab --group-size 2`. Here the INT4 row grows from 8 to 12 bytes and the absolute error rises from 0 to 0.0178. [Work through the rounding](lessons/02-grouping.md).
+
+## Five model case studies
+
+| Model | Experiment | What to check |
+| --- | --- | --- |
+| [Qwen3.8-27B](cases/qwen-27b/README.md) | Archived checkpoint comparison | Reconcile all 18.56 GiB and explain 64 unused scale keys after reload. |
+| [DeepSeek-V4-Flash](cases/deepseek-v4-flash/README.md) | Mixed FP4 and FP8 tiles | Hold a pair of tiles at 25,089 bytes and compare output error on the expert tile. |
+| [GLM-5.1](cases/glm-5.1/README.md) | Split and stacked experts | See how 75 missing keys hide 19,200 matrices. |
+| [Kimi-K2.5](cases/kimi-k2.5/README.md) | Packed INT4 conversion | Trace a one-code difference through two rounds of quantization. |
+| [MiniMax-M3](cases/minimax-m3/README.md) | Fixed routing and FP8 activations | Separate the cost of 128 stored experts from four active experts. |
+
+Qwen uses archived measurements. The other four cases use **pinned public configurations and synthetic inputs**. Their tables describe small arithmetic experiments or projected payloads. They cannot establish model accuracy, speed or GPU memory use.
+
+```bash
+# Recompute the four synthetic studies and compare their saved outputs.
+python3 -m quantlab.cases all --check
+
+# Recalculate the archived Qwen metrics from the included CSV files.
+python3 -m quantlab.report
+```
+
+**What does `--check` verify?** For each synthetic case it checks local assumptions, two CSV files, the SVG chart, the main results table and the source link. Run one with `deepseek`, `glm`, `kimi` or `minimax` in place of `all`. Use `--write` to replace its CSV files and chart. To check the excerpt against a publisher file, see [configuration checks](#before-converting-a-checkpoint).
+
+The Qwen report only summarizes saved measurements. The repository omits the original samples and model weights, so it cannot replay those forward passes.
 
 <a id="compare-the-floating-point-formats"></a>
 
@@ -70,12 +82,16 @@ Try `python3 -m quantlab --group-size 2`. On this input, the extra scales cost m
 A dash means the tensor is too small for one complete block. The integer examples use symmetric quantization without stored zero points. Raw FP4 and unscaled FP8 count element codes alone. These logical payloads exclude padding, alignment and file headers.
 
 ```bash
-# Recalculate the table above, including the bytes used by scales.
+# Recalculate storage for all 11 layouts, including the bytes used by scales.
 python3 -m quantlab.storage
 
-# Compare rounding errors on the same 32 sample weights.
+# Compare reconstruction RMSE for five floating-point layouts on 32 weights.
 python3 -m quantlab.formats
 ```
+
+**Read the units first.** `code B` counts bytes. For example, MXFP4 packs 32 codes into 16 bytes and adds one scale byte. The five rows use unscaled FP8, MXFP8 (both E4M3), raw FP4, NVFP4 and MXFP4.
+
+**RMSE includes rounding and clipping.** Raw FP4 saturates four inputs of 12 at 6. Those four values account for 144 of the 144.5625 total squared error (99.61%). This example mostly measures what happens when the input exceeds the range of raw FP4. [Lower just the four peaks to isolate rounding](lessons/07-nvfp4.md#separate-clipping-from-rounding).
 
 ### Why try 12.00 and 12.01?
 
@@ -129,7 +145,15 @@ Read the configuration first. Each model family illustrates a different failure 
 | [Kimi-K2.5](models/README.md#kimi--look-inside-the-text-model) | Where does the checkpoint declare packed four-bit weights? |
 | [MiniMax-M3](models/README.md#minimax--count-stored-experts-separately-from-active-experts) | Why does counting only the active experts underestimate storage? |
 
-Run `python3 -m quantlab.inspect_config path/to/config.json` with a local file. The [walkthrough](models/README.md) includes links to all four publishers' configurations.
+Start with a bundled excerpt. This works without a network connection.
+
+```bash
+python3 -m quantlab.inspect_config cases/kimi-k2.5/source.json
+```
+
+Look for symmetric INT4 weights, groups of 32 and six exclusion rules. The excerpt contains selected fields. An omitted field tells you nothing about the full checkpoint.
+
+**Optional source check.** If you have the [publisher configuration](models/README.md#optional-comparison-with-the-publishers-file) saved as `outputs/kimi.json`, run `python3 -m quantlab.cases kimi --check --config outputs/kimi.json`. This compares every excerpt field with the local file and allows extra fields. Use the linked revision to avoid comparing different releases. Neither command downloads a model or verifies the origin of a local file.
 
 ## Follow the lessons
 
@@ -155,14 +179,16 @@ Run `python3 -m quantlab.inspect_config path/to/config.json` with a local file. 
 
 ## Reproduce and verify
 
+The `make` shortcuts require Make. For the test suite you can also run `python3 -m unittest discover -s tests -v`. A standard-library environment skips the three optional checkpoint tests.
+
 | Command | Purpose |
 | --- | --- |
 | `make run GROUP=4 OUTLIER=8` | Compare the same input across integer encodings |
 | `python3 -m quantlab.storage` | Compare full weight payloads against BF16 |
-| `make formats` | Compare encoding error and payload bytes on a fixed vector |
+| `make formats` | Compare reconstruction RMSE and bytes for five floating-point layouts |
 | `make synthetic` | Reproduce both short exercises |
 | `make cases` | Verify the four public-configuration experiments offline |
-| `make report` | Recompute the Qwen table from the included grouped measurements |
+| `make report` | Recompute the archived Qwen metrics from grouped measurements |
 | `python3 -m quantlab.report --plot` | Regenerate the chart |
 | `make test` | Run the unit tests. The [checkpoint lab](lessons/12-checkpoint.md) adds optional dependencies. |
 

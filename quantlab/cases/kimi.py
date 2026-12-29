@@ -7,6 +7,10 @@ from .common import Study, errors, int4, payload, project, relative_error, vecto
 def run(fields):
     quant = inspect(fields)["declared_quantization"][0]
     group = quant["weight_groups"][0]
+    if group.get("symmetric") is not True:
+        raise ValueError("The signed INT4 example requires symmetric=true")
+    if quant.get("quant_method") != "compressed-tensors" or group["group_size"] != 32:
+        raise ValueError("Expected quant_method=compressed-tensors and group_size=32")
     if (quant["location"], quant["format"], group["num_bits"], group["type"]) != (
         "text",
         "pack-quantized",

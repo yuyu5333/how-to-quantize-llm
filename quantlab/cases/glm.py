@@ -29,6 +29,10 @@ def inventory(fields, layer):
 
 
 def run(fields):
+    if fields.get("moe_layer_freq") != 1:
+        raise ValueError(
+            "This inventory assumes moe_layer_freq=1 after the dense prefix"
+        )
     policies = {
         "Projection suffix": lambda key: key.endswith("_proj"),
         "Shared or routed": lambda key: key.startswith(("shared.", "routed.")),
