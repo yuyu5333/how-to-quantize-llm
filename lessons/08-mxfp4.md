@@ -19,17 +19,27 @@ The OCP example based on the largest input exponent can pick a different scale. 
 
 ## Cross a boundary
 
+The last 16 inputs repeat `[-0.5, 1.0, 3.0, peak]` four times. The `--peak` argument sets the last number in each copy. The lab then computes the scale from all 32 inputs. These two runs change four values and leave the other 28 untouched.
+
 ```bash
-python3 -m quantlab.formats --format mxfp4
+# 6 is the largest E2M1 value. A scale of 2 covers exactly 12.
+python3 -m quantlab.formats --format mxfp4 --peak 12.00
+
+# 12.01 exceeds that limit. The next allowed scale is 4.
 python3 -m quantlab.formats --format mxfp4 --peak 12.01
 ```
 
-| Largest value | Peak / 6 | Scale byte | Scale | Reconstructed 0.75 |
-| ---: | ---: | --- | ---: | ---: |
-| 12 | 2 | `0x80` | 2 | 1 |
-| 12.01 | 2.00167 | `0x81` | 4 | 0 |
+| Input peak | Peak / 6 | Scale byte | Steps | Decoded 0.75 | Decoded 1.0 |
+| ---: | ---: | --- | --- | ---: | ---: |
+| 12.00 | 2 | `0x80` | `[2.0]` | 1.0 | 1.0 |
+| 12.01 | 2.00167 | `0x81` | `[4.0]` | 0.0 | 0.0 |
 
-All 32 elements share this scale. At the second setting, 0.75 divided by 4 is 0.1875, below the first E2M1 midpoint. Under NVFP4 the small values occupy a separate 16-element block. They still share a global multiplier with the large values.
+**Follow the unchanged weight 1.0.** Find it in the second position of the second input list. The same position in `Reconstructed quartets` shows the decoded weight.
+
+- With scale 2, divide 1.0 by 2 to get 0.5. E2M1 stores 0.5 exactly. Multiplying by 2 gives 1.0.
+- With scale 4, divide 1.0 by 4 to get 0.25. It is halfway between 0 and 0.5. The lab breaks ties toward the even code, so it picks 0. Multiplying by 4 still gives 0.
+
+The input 0.75 also rounds to zero in the second run because 0.75 / 4 falls below that midpoint. Under NVFP4 the first 16 values occupy a separate block, although both blocks still share a global multiplier.
 
 ## Check the block size at the reader
 
