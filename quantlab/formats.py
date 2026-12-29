@@ -49,7 +49,7 @@ def decode_element(code, grid):
 
 
 def mx_scale(peak: float, maximum: float) -> int:
-    """Choose the smallest available power of two that covers the range."""
+    """Return the E8M0 byte for this lab's round-up policy, clamped to finite scales."""
     if peak == 0:
         return 127  # any finite scale decodes an all-zero block, so choose 1
     if peak <= math.ldexp(maximum, -127):
@@ -141,7 +141,7 @@ def main():
         type=float,
         default=12,
         help="set the last value in each [-0.5, 1, 3, peak] group (default 12). "
-        "For MXFP4, compare 12.00 and 12.01 to see the scale double.",
+        "With this lab's MXFP4 round-up policy, 12.00 gives scale 2 and 12.01 gives 4.",
     )
     args = parser.parse_args()
     if not 0 <= args.peak <= 3.4e38:
@@ -161,6 +161,12 @@ def main():
             f" {row.size():6}  {rmse:8.5f}  {row.scales.hex(' ') or '-'}"
         )
         if args.format:
+            if kind == "mxfp4":
+                print("Format: 32 E2M1 values share one E8M0 scale.")
+                print("Lab scale policy: round max(abs(x)) / 6 up to a power of two.")
+                print(
+                    "Element rounding: nearest E2M1 for x / scale, ties to even, saturate at ±6."
+                )
             print("Data (hex):", row.data.hex(" "))
             if row.global_bytes:
                 print("FP32 multiplier:", struct.unpack("<f", row.global_bytes)[0])

@@ -61,6 +61,21 @@ class FloatTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replace(encode([1], "mxfp8"), scales=b"\xff").decode()
 
+    def test_mxfp4_lesson_scale_and_rounding(self):
+        block = EXAMPLE[:16] + [-0.5, 1.0, 3.0, 12.01] * 4
+        covered = encode(block, "mxfp4")
+        self.assertEqual(covered.steps(), [4.0])
+        # At scale 4 the two midpoints round in opposite directions.
+        self.assertEqual(covered.decode()[17:20], [0.0, 4.0, 12.0])
+
+        # Change only the scale policy. The peak now saturates at +6.
+        scale = 2 ** math.floor(math.log2(max(map(abs, block)))) / 4
+        self.assertEqual(scale, 2.0)
+        codes = [nearest(x / scale, E2M1) for x in block]
+        aligned = [decode_element(code, E2M1) * scale for code in codes]
+        self.assertEqual(aligned[17:20], [1.0, 3.0, 12.0])
+        self.assertEqual(aligned, encode(EXAMPLE, "mxfp4").decode())
+
     def test_known_mx_values(self):
         for kind, values, data in [
             ("mxfp4", [6, -6, 1.5, -0.5], "f7 93"),
