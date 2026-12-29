@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 246" role="img">
+<title>Qwen3.8-27B package size and top-1 agreement with BF16</title>
+<rect width="860" height="246" rx="12" fill="#101e30"/>
+<g font-family="system-ui,sans-serif" font-size="15" fill="#e6eff9">
+<text x="26" y="35" font-weight="bold">Qwen3.8-27B</text>
+<text x="158" y="35" fill="#5de2c5">Full package · GiB</text>
+<text x="510" y="35" fill="#ffc277">Top-1 agreement · %</text>
+<text x="26" y="78">BF16</text>
+<rect x="158" y="66" width="236" height="14" rx="3" fill="#29394e"/>
+<rect x="158" y="66" width="203.62" height="14" rx="3" fill="#5de2c5"/>
+<text x="466" text-anchor="end" y="78">51.77</text>
+<rect x="510" y="66" width="236" height="14" rx="3" fill="#29394e"/>
+<rect x="510" y="66" width="236.00" height="14" rx="3" fill="#ffc277"/>
+<text x="818" text-anchor="end" y="78">100.00</text>
+<text x="26" y="126">FP8</text>
+<rect x="158" y="114" width="236" height="14" rx="3" fill="#29394e"/>
+<rect x="158" y="114" width="113.16" height="14" rx="3" fill="#5de2c5"/>
+<text x="466" text-anchor="end" y="126">28.77</text>
+<rect x="510" y="114" width="236" height="14" rx="3" fill="#29394e"/>
+<rect x="510" y="114" width="226.32" height="14" rx="3" fill="#ffc277"/>
+<text x="818" text-anchor="end" y="126">95.90</text>
+<text x="26" y="174">NVFP4</text>
+<rect x="158" y="162" width="236" height="14" rx="3" fill="#29394e"/>
+<rect x="158" y="162" width="73.00" height="14" rx="3" fill="#5de2c5"/>
+<text x="466" text-anchor="end" y="174">18.56</text>
+<rect x="510" y="162" width="236" height="14" rx="3" fill="#29394e"/>
+<rect x="510" y="162" width="204.03" height="14" rx="3" fill="#ffc277"/>
+<text x="818" text-anchor="end" y="174">86.45</text>
+<text x="26" y="221" font-size="14" fill="#bfd0e2">12 held-out prompts · 561 teacher-forced positions · Different sets of layers were quantized</text>
+</g></svg>

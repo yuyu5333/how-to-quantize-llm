@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.*_cache/
+.venv/
+.DS_Store
+*.safetensors
+*.bin
+*.pt
+*.npz
+outputs/
