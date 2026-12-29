@@ -45,23 +45,37 @@ The last input is zero. Its weight still sets the scale for the entire row. Watc
 
 Try `python3 -m quantlab --group-size 2`. On this input, the extra scales cost more bytes **and** give a worse answer. [Work through the rounding](lessons/02-grouping.md).
 
-## Compare the floating-point formats
+<a id="compare-the-floating-point-formats"></a>
+
+## Compare quantization formats
+
+**BF16 is the baseline.** Both size columns count bytes for one weight tensor, including all scales listed. The last column compares each **256 × 256** matrix with the same matrix in BF16. Smaller percentages mean fewer stored bytes.
+
+| Format | Element | Scale storage | 1 × 32 (B) | 256 × 256 (B) | % of BF16 |
+| --- | --- | --- | ---: | ---: | ---: |
+| **BF16** | BF16 | None | **64** | **131,072** | **100%** |
+| [INT8](lessons/02-grouping.md) | Signed INT8 | FP16 per 1 × 32 | 34 | 69,632 | 53.125% |
+| [INT4](lessons/02-grouping.md) | Signed INT4 | FP16 per 1 × 32 | 18 | 36,864 | 28.125% |
+| [FP8 (unscaled)](lessons/09-mxfp8.md#plain-fp8) | E4M3 or E5M2 | None | 32 | 65,536 | 50% |
+| [FP8 per tensor](lessons/09-mxfp8.md#scaled-fp8) | E4M3 | FP32 per tensor | 36 | 65,540 | 50.0031% |
+| [FP8 1D block](lessons/09-mxfp8.md#scaled-fp8) | E4M3 | FP32 per 1 × 128 | — | 67,584 | 51.5625% |
+| [FP8 2D block](lessons/09-mxfp8.md#scaled-fp8) | E4M3 | FP32 per 128 × 128 | — | 65,552 | 50.0122% |
+| [MXFP8](lessons/09-mxfp8.md#mxfp8) | E4M3 or E5M2 | E8M0 per 1 × 32 | 33 | 67,584 | 51.5625% |
+| [Raw FP4](lessons/07-nvfp4.md) | E2M1 | None | 16 | 32,768 | 25% |
+| [NVFP4](lessons/07-nvfp4.md) | E2M1 | E4M3 per 1 × 16 + FP32 per tensor | 22 | 36,868 | 28.1281% |
+| [MXFP4](lessons/08-mxfp4.md) | E2M1 | E8M0 per 1 × 32 | 17 | 34,816 | 26.5625% |
+
+**FP8 can use block scaling.** E4M3 and E5M2 describe individual numbers. A separate choice determines which numbers share a scale. FP8 with 1 × 128 blocks and MXFP8 happen to use the same bytes here, but their scales have different precisions and cover different groups.
+
+A dash means the tensor is too small for one complete block. The integer examples use symmetric quantization without stored zero points. Raw FP4 and unscaled FP8 count element codes alone. These logical payloads exclude padding, alignment and file headers.
 
 ```bash
+python3 -m quantlab.storage
 python3 -m quantlab.formats
 python3 -m quantlab.formats --format mxfp4 --peak 12.01
 ```
 
-| Format | Element | Values per block | Block scale | Bytes for one 32-value tensor |
-| --- | --- | ---: | --- | ---: |
-| [FP8](lessons/09-mxfp8.md#plain-fp8) | E4M3 or E5M2 | — | None | 32 |
-| [NVFP4](lessons/07-nvfp4.md) | E2M1 | 16 | E4M3, plus one FP32 multiplier per tensor | 22 |
-| [MXFP4](lessons/08-mxfp4.md) | E2M1 | 32 | E8M0 | 17 |
-| [MXFP8](lessons/09-mxfp8.md#mxfp8) | E4M3 or E5M2 | 32 | E8M0 | 33 |
-
-Here FP8 stores one byte per value with no separate scale. MXFP8 adds one E8M0 scale byte per 32 values.
-
-The [encoder](quantlab/formats.py) prints the data bytes, scale bytes and reconstructed values for a selected format. These are finite-number reference examples with linear storage. The byte counts exclude hardware alignment and file headers.
+The [storage calculator](quantlab/storage.py) separates data and scale bytes. The [floating-point lab](quantlab/formats.py) shows how rounding affects a 32-value vector. [Try the integer lab](lessons/02-grouping.md) to change group sizes.
 
 ## Quantization methods and research
 
@@ -126,6 +140,7 @@ Run `python3 -m quantlab.inspect_config path/to/config.json` with a local file. 
 | Command | Purpose |
 | --- | --- |
 | `make run GROUP=4 OUTLIER=8` | Compare the same input across integer encodings |
+| `python3 -m quantlab.storage` | Compare full weight payloads against BF16 |
 | `make formats` | Compare encoding error and payload bytes on a fixed vector |
 | `make synthetic` | Reproduce both short exercises |
 | `make cases` | Verify the four public-configuration experiments offline |

@@ -3,7 +3,6 @@ import unittest
 from dataclasses import replace
 
 from quantlab.formats import (
-    COMPARISON,
     E2M1,
     E4M3,
     E5M2,
@@ -36,7 +35,6 @@ class FloatTests(unittest.TestCase):
         self.assertEqual([nearest(x, E4M3) for x in (1.0625, 1.1875)], [56, 58])
 
     def test_plain_fp8_has_no_scale_or_padding(self):
-        self.assertEqual(COMPARISON, ("fp8", "nvfp4", "mxfp4", "mxfp8"))
         for kind, data in [("fp8", "20 38 b0"), ("fp8-e5m2", "30 3c b8")]:
             values = [0.125, 1.0, -0.5]
             row = encode(values, kind)
