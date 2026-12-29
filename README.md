@@ -4,11 +4,25 @@
 
 This guide follows the same question from a single dot product to a packed checkpoint. Each lesson gives you a number to predict, a small experiment to run or a real export to inspect.
 
-[Start with eight weights](lessons/01-rounding.md) · [Explore four model families](models/README.md) · [Compare FP4 and FP8 formats](lessons/07-nvfp4.md) · [Audit the 27B checkpoint](cases/qwen-27b/README.md)
+[Start with eight weights](lessons/01-rounding.md) · [Choose a toolkit](README.md#choose-a-quantization-toolkit) · [Inspect public configurations](models/README.md) · [Compare FP4 and FP8 formats](lessons/07-nvfp4.md) · [Audit the 27B checkpoint](cases/qwen-27b/README.md)
 
 ![Qwen3.8-27B full package size in GiB and top-1 agreement with BF16 for BF16, FP8 and AWQ NVFP4](cases/qwen-27b/comparison.svg)
 
 The chart uses 561 answer positions from 12 held-out multimodal examples. FP8 covered 400 main-model projections and NVFP4 covered 606. [Rebuild the chart and inspect the coverage difference](cases/qwen-27b/README.md).
+
+## Five model case studies
+
+| Model | Experiment | What to check |
+| --- | --- | --- |
+| [Qwen3.8-27B](cases/qwen-27b/README.md) | Archived checkpoint comparison | Reconcile all 18.56 GiB and explain 64 unused scale keys after reload. |
+| [DeepSeek-V4-Flash](cases/deepseek-v4-flash/README.md) | Mixed FP4 and FP8 tiles | Compare MXFP4 with INT4 at exactly 25,089 bytes. |
+| [GLM-5.1](cases/glm-5.1/README.md) | Split and stacked experts | See how 75 missing keys hide 19,200 matrices. |
+| [Kimi-K2.5](cases/kimi-k2.5/README.md) | Packed INT4 conversion | Trace a one-code difference through two rounds of quantization. |
+| [MiniMax-M3](cases/minimax-m3/README.md) | Fixed routing and FP8 activations | Separate the cost of 128 stored experts from four active experts. |
+
+Qwen uses archived measurements. The other four cases use **pinned public configurations and synthetic inputs**. Their tables describe small arithmetic experiments or projected payloads. They cannot establish model accuracy, speed or GPU memory use.
+
+Run `python3 -m quantlab.cases all --check` from the repository root. It recomputes each CSV, chart and table using the standard library. Replace `all` with `deepseek`, `glm`, `kimi` or `minimax` to run one case. Use `--write` instead of `--check` to regenerate the two CSV files and SVG in each selected directory.
 
 ## Run your first experiment
 
@@ -47,6 +61,15 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.01
 
 The [encoder](quantlab/formats.py) prints the data bytes, scale bytes and reconstructed values for a selected format. These are finite-number reference examples with linear storage. The byte counts exclude hardware alignment and file headers.
 
+## Choose a quantization toolkit
+
+| Reading guide | Start here when you want to… | First thing to verify |
+| --- | --- | --- |
+| [LLM Compressor](toolkits/llm-compressor.md) · [Upstream](https://github.com/vllm-project/llm-compressor) | Apply a recipe to a Transformers model or use data-free conversion on Safetensors shards for deployment with vLLM | Which logical matrices the recipe selects, especially inside stacked experts |
+| [NVIDIA Model Optimizer](toolkits/modelopt.md) · [Upstream](https://github.com/NVIDIA/Model-Optimizer) | Inspect PyTorch quantizers, control calibration or export a quantized Hugging Face checkpoint | Whether the stored codes and scales reproduce the simulated outputs after reload |
+
+Both guides include an offline exercise. The four synthetic case studies use this repository's reference code. They do not benchmark either toolkit or certify support for a particular model, runtime or GPU.
+
 ## Before converting a checkpoint
 
 Read the configuration first. Each model family illustrates a different failure you can catch before loading a single weight.
@@ -77,13 +100,10 @@ Run `python3 -m quantlab.inspect_config path/to/config.json` with a local file. 
 | [11 · KV cache](lessons/11-kv-cache.md) | What grows after the weights fit? | KVBit, group headers and the RoPE tail |
 | [12 · Checkpoint lab](lessons/12-checkpoint.md) | Can you pack a projection from your own model? | Local Safetensors, INT4 and a clean reload |
 
-## Work through three cases
+## Two short exercises
 
-- **[Qwen3.8-27B](cases/qwen-27b/README.md)** · Reconcile every byte of a real export, explain 64 unused scale keys and compare simulation with a reloaded checkpoint.
 - **[Which layer gets the extra scales?](cases/coverage.md)** · Allocate a 47-byte budget between two synthetic INT4 layers.
 - **[Can a closer vector give a worse sum?](cases/deployment.md)** · See how rounding errors cancel in a four-number example.
-
-The Qwen comparison uses archived measurements. Both synthetic examples run locally with `python3 -m quantlab.synthetic`.
 
 ## Reproduce and verify
 
@@ -91,7 +111,8 @@ The Qwen comparison uses archived measurements. Both synthetic examples run loca
 | --- | --- |
 | `make run GROUP=4 OUTLIER=8` | Compare the same input across integer encodings |
 | `make formats` | Compare encoding error and payload bytes on a fixed vector |
-| `make synthetic` | Reproduce both synthetic case tables |
+| `make synthetic` | Reproduce both short exercises |
+| `make cases` | Verify the four public-configuration experiments offline |
 | `make report` | Recompute the Qwen table from the included grouped measurements |
 | `python3 -m quantlab.report --plot` | Regenerate the chart |
 | `make test` | Run the unit tests. The [checkpoint lab](lessons/12-checkpoint.md) adds optional dependencies. |

@@ -1,0 +1,5 @@
+Policy,Keys,Routed hits,Missed,Spill,Routed GiB
+Projection suffix,38787,57600,0,312,379.6875
+Shared or routed,38700,57600,0,225,379.6875
+Numbered only,38400,38400,19200,0,703.125
+Split and stacked,38475,57600,0,0,379.6875

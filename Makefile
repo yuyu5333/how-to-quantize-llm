@@ -19,3 +19,7 @@ formats:
 .PHONY: synthetic
 synthetic:
 	$(PYTHON) -m quantlab.synthetic
+
+.PHONY: cases
+cases:
+	$(PYTHON) -m quantlab.cases all --check

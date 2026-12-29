@@ -29,11 +29,15 @@ The [V4-Flash configuration](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flas
 
 Before changing precision, pick one expert and one non-expert projection. For each, match the weight key to its scale keys, inspect the stored dtype and compare the physical shape with the logical shape. Decode a small slice using the format associated with that particular tensor. Compare it with the source loader before doing a second quantization. A declaration of FP4 alone does not tell you the scale layout.
 
+[Experiment · Compare two encodings at equal storage](../cases/deepseek-v4-flash/README.md)
+
 ## GLM · Exclude dense layers before counting experts
 
 The [GLM-5.1 configuration](https://huggingface.co/zai-org/GLM-5.1/raw/main/config.json) lists 78 hidden layers, three initial dense layers and an MoE frequency of one. That leaves 75 routed layers with 256 routed experts each. The expected inventory is **19,200 logical expert instances**. This count excludes shared experts, attention indexers and any auxiliary prediction layers.
 
 Compare the expected layer indices with the names in the shard index. If an attention indexer matches your expert selector, narrow the selector. If no experts match, check whether the exporter fused the expert dimension into a tensor. A fused representation can preserve all experts with far fewer keys.
+
+[Experiment · Audit split and stacked expert projections](../cases/glm-5.1/README.md)
 
 ## Kimi · Look inside the text model
 
@@ -41,11 +45,15 @@ The [Kimi-K2.5 configuration](https://huggingface.co/moonshotai/Kimi-K2.5/raw/ma
 
 For a language-only experiment, first establish which weights are already packed. If you want to test a new quantizer against an original floating-point source, select a verified floating-point checkpoint. Decoding four-bit weights to BF16 cannot recover discarded precision. Keep vision and projector assets intact and test an image-text input after reloading.
 
+[Experiment · Measure a second INT4 rounding step](../cases/kimi-k2.5/README.md)
+
 ## MiniMax · Count stored experts separately from active experts
 
 In the [MiniMax-M3 configuration](https://huggingface.co/MiniMaxAI/MiniMax-M3/raw/main/config.json), `text_config.moe_layer_freq` is a list. It marks 57 of 60 text layers as routed. Each has 128 local experts and a token selects four. A full logical inventory includes **57 × 128 = 7,296** expert instances. Sizing it with 57 × 4 would underestimate the routed expert count by a factor of 32.
 
 Use the active count for a first estimate of per-token expert work. Use the complete inventory for checkpoint storage. For per-device memory, also account for expert sharding and replication. The number of experts alone does not give the number of stored bytes.
+
+[Experiment · Change activation precision with fixed routes](../cases/minimax-m3/README.md)
 
 ## Make the comparison reproducible
 
