@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 364" role="img" aria-labelledby="title" aria-describedby="description">
+<title id="title">MiniMax-M3 / Keep the route fixed</title>
+<desc id="description">Synthetic expert bank. Each probe reads 4 of 128 experts with identical mixing weights. Metrics in order are Bank bytes and Mix error (%). FP16 / FP16, 131,072 and 0. FP16 / FP8, 131,072 and 2.228. INT4 / FP16, 36,864 and 14.84. INT4 / FP8, 36,864 and 15.3.</desc>
+<rect width="960" height="364" rx="14" fill="#101e30"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f2f7fc">
+<text x="26" y="39" font-size="25" fill="#f2f7fc" font-weight="bold">MiniMax-M3 / Keep the route fixed</text>
+<text x="26" y="67" font-size="17" fill="#c7d8e9">Synthetic expert bank. Each probe reads 4 of 128 experts with identical mixing weights.</text>
+<path d="M26 86H934" stroke="#394c62"/>
+<text x="26" y="118" font-size="17" fill="#c7d8e9">Variant</text>
+<text x="26" y="160" font-size="17" fill="#f2f7fc">FP16 / FP16</text>
+<text x="26" y="206" font-size="17" fill="#f2f7fc">FP16 / FP8</text>
+<text x="26" y="252" font-size="17" fill="#f2f7fc">INT4 / FP16</text>
+<text x="26" y="298" font-size="17" fill="#f2f7fc">INT4 / FP8</text>
+<text x="248" y="118" font-size="18" fill="#5de2c5" font-weight="bold">Bank bytes</text>
+<rect x="248" y="146" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="146" width="212" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="160" text-anchor="end" font-size="17">131,072</text>
+<rect x="248" y="192" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="192" width="212" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="206" text-anchor="end" font-size="17">131,072</text>
+<rect x="248" y="238" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="238" width="59.625" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="252" text-anchor="end" font-size="17">36,864</text>
+<rect x="248" y="284" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="284" width="59.625" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="298" text-anchor="end" font-size="17">36,864</text>
+<path d="M248 321v-5h212v5" stroke="#7690aa" fill="none"/>
+<g font-size="15" fill="#bfd0e2">
+<text x="248" y="342">0</text>
+<text x="460" y="342" text-anchor="end">131,072</text>
+</g>
+<text x="612" y="118" font-size="18" fill="#ffc277" font-weight="bold">Mix error (%)</text>
+<rect x="612" y="146" width="212" height="16" rx="3" fill="#2a4056"/>
+<text x="934" y="160" text-anchor="end" font-size="17">0</text>
+<rect x="612" y="192" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="192" width="30.874533" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="206" text-anchor="end" font-size="17">2.228</text>
+<rect x="612" y="238" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="238" width="205.60291" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="252" text-anchor="end" font-size="17">14.84</text>
+<rect x="612" y="284" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="284" width="212" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="298" text-anchor="end" font-size="17">15.3</text>
+<path d="M612 321v-5h212v5" stroke="#7690aa" fill="none"/>
+<g font-size="15" fill="#bfd0e2">
+<text x="612" y="342">0</text>
+<text x="824" y="342" text-anchor="end">15.3</text>
+</g>
+</g></svg>

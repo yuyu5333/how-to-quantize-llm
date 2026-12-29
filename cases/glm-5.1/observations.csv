@@ -1,0 +1,313 @@
+variant,layer,selected_keys,routed_hits,missed,spill
+Projection suffix,0,4,0,0,4
+Projection suffix,1,4,0,0,4
+Projection suffix,2,4,0,0,4
+Projection suffix,3,7,768,0,4
+Projection suffix,4,772,768,0,4
+Projection suffix,5,772,768,0,4
+Projection suffix,6,7,768,0,4
+Projection suffix,7,772,768,0,4
+Projection suffix,8,772,768,0,4
+Projection suffix,9,7,768,0,4
+Projection suffix,10,772,768,0,4
+Projection suffix,11,772,768,0,4
+Projection suffix,12,7,768,0,4
+Projection suffix,13,772,768,0,4
+Projection suffix,14,772,768,0,4
+Projection suffix,15,7,768,0,4
+Projection suffix,16,772,768,0,4
+Projection suffix,17,772,768,0,4
+Projection suffix,18,7,768,0,4
+Projection suffix,19,772,768,0,4
+Projection suffix,20,772,768,0,4
+Projection suffix,21,7,768,0,4
+Projection suffix,22,772,768,0,4
+Projection suffix,23,772,768,0,4
+Projection suffix,24,7,768,0,4
+Projection suffix,25,772,768,0,4
+Projection suffix,26,772,768,0,4
+Projection suffix,27,7,768,0,4
+Projection suffix,28,772,768,0,4
+Projection suffix,29,772,768,0,4
+Projection suffix,30,7,768,0,4
+Projection suffix,31,772,768,0,4
+Projection suffix,32,772,768,0,4
+Projection suffix,33,7,768,0,4
+Projection suffix,34,772,768,0,4
+Projection suffix,35,772,768,0,4
+Projection suffix,36,7,768,0,4
+Projection suffix,37,772,768,0,4
+Projection suffix,38,772,768,0,4
+Projection suffix,39,7,768,0,4
+Projection suffix,40,772,768,0,4
+Projection suffix,41,772,768,0,4
+Projection suffix,42,7,768,0,4
+Projection suffix,43,772,768,0,4
+Projection suffix,44,772,768,0,4
+Projection suffix,45,7,768,0,4
+Projection suffix,46,772,768,0,4
+Projection suffix,47,772,768,0,4
+Projection suffix,48,7,768,0,4
+Projection suffix,49,772,768,0,4
+Projection suffix,50,772,768,0,4
+Projection suffix,51,7,768,0,4
+Projection suffix,52,772,768,0,4
+Projection suffix,53,772,768,0,4
+Projection suffix,54,7,768,0,4
+Projection suffix,55,772,768,0,4
+Projection suffix,56,772,768,0,4
+Projection suffix,57,7,768,0,4
+Projection suffix,58,772,768,0,4
+Projection suffix,59,772,768,0,4
+Projection suffix,60,7,768,0,4
+Projection suffix,61,772,768,0,4
+Projection suffix,62,772,768,0,4
+Projection suffix,63,7,768,0,4
+Projection suffix,64,772,768,0,4
+Projection suffix,65,772,768,0,4
+Projection suffix,66,7,768,0,4
+Projection suffix,67,772,768,0,4
+Projection suffix,68,772,768,0,4
+Projection suffix,69,7,768,0,4
+Projection suffix,70,772,768,0,4
+Projection suffix,71,772,768,0,4
+Projection suffix,72,7,768,0,4
+Projection suffix,73,772,768,0,4
+Projection suffix,74,772,768,0,4
+Projection suffix,75,7,768,0,4
+Projection suffix,76,772,768,0,4
+Projection suffix,77,772,768,0,4
+Shared or routed,0,0,0,0,0
+Shared or routed,1,0,0,0,0
+Shared or routed,2,0,0,0,0
+Shared or routed,3,6,768,0,3
+Shared or routed,4,771,768,0,3
+Shared or routed,5,771,768,0,3
+Shared or routed,6,6,768,0,3
+Shared or routed,7,771,768,0,3
+Shared or routed,8,771,768,0,3
+Shared or routed,9,6,768,0,3
+Shared or routed,10,771,768,0,3
+Shared or routed,11,771,768,0,3
+Shared or routed,12,6,768,0,3
+Shared or routed,13,771,768,0,3
+Shared or routed,14,771,768,0,3
+Shared or routed,15,6,768,0,3
+Shared or routed,16,771,768,0,3
+Shared or routed,17,771,768,0,3
+Shared or routed,18,6,768,0,3
+Shared or routed,19,771,768,0,3
+Shared or routed,20,771,768,0,3
+Shared or routed,21,6,768,0,3
+Shared or routed,22,771,768,0,3
+Shared or routed,23,771,768,0,3
+Shared or routed,24,6,768,0,3
+Shared or routed,25,771,768,0,3
+Shared or routed,26,771,768,0,3
+Shared or routed,27,6,768,0,3
+Shared or routed,28,771,768,0,3
+Shared or routed,29,771,768,0,3
+Shared or routed,30,6,768,0,3
+Shared or routed,31,771,768,0,3
+Shared or routed,32,771,768,0,3
+Shared or routed,33,6,768,0,3
+Shared or routed,34,771,768,0,3
+Shared or routed,35,771,768,0,3
+Shared or routed,36,6,768,0,3
+Shared or routed,37,771,768,0,3
+Shared or routed,38,771,768,0,3
+Shared or routed,39,6,768,0,3
+Shared or routed,40,771,768,0,3
+Shared or routed,41,771,768,0,3
+Shared or routed,42,6,768,0,3
+Shared or routed,43,771,768,0,3
+Shared or routed,44,771,768,0,3
+Shared or routed,45,6,768,0,3
+Shared or routed,46,771,768,0,3
+Shared or routed,47,771,768,0,3
+Shared or routed,48,6,768,0,3
+Shared or routed,49,771,768,0,3
+Shared or routed,50,771,768,0,3
+Shared or routed,51,6,768,0,3
+Shared or routed,52,771,768,0,3
+Shared or routed,53,771,768,0,3
+Shared or routed,54,6,768,0,3
+Shared or routed,55,771,768,0,3
+Shared or routed,56,771,768,0,3
+Shared or routed,57,6,768,0,3
+Shared or routed,58,771,768,0,3
+Shared or routed,59,771,768,0,3
+Shared or routed,60,6,768,0,3
+Shared or routed,61,771,768,0,3
+Shared or routed,62,771,768,0,3
+Shared or routed,63,6,768,0,3
+Shared or routed,64,771,768,0,3
+Shared or routed,65,771,768,0,3
+Shared or routed,66,6,768,0,3
+Shared or routed,67,771,768,0,3
+Shared or routed,68,771,768,0,3
+Shared or routed,69,6,768,0,3
+Shared or routed,70,771,768,0,3
+Shared or routed,71,771,768,0,3
+Shared or routed,72,6,768,0,3
+Shared or routed,73,771,768,0,3
+Shared or routed,74,771,768,0,3
+Shared or routed,75,6,768,0,3
+Shared or routed,76,771,768,0,3
+Shared or routed,77,771,768,0,3
+Numbered only,0,0,0,0,0
+Numbered only,1,0,0,0,0
+Numbered only,2,0,0,0,0
+Numbered only,3,0,0,768,0
+Numbered only,4,768,768,0,0
+Numbered only,5,768,768,0,0
+Numbered only,6,0,0,768,0
+Numbered only,7,768,768,0,0
+Numbered only,8,768,768,0,0
+Numbered only,9,0,0,768,0
+Numbered only,10,768,768,0,0
+Numbered only,11,768,768,0,0
+Numbered only,12,0,0,768,0
+Numbered only,13,768,768,0,0
+Numbered only,14,768,768,0,0
+Numbered only,15,0,0,768,0
+Numbered only,16,768,768,0,0
+Numbered only,17,768,768,0,0
+Numbered only,18,0,0,768,0
+Numbered only,19,768,768,0,0
+Numbered only,20,768,768,0,0
+Numbered only,21,0,0,768,0
+Numbered only,22,768,768,0,0
+Numbered only,23,768,768,0,0
+Numbered only,24,0,0,768,0
+Numbered only,25,768,768,0,0
+Numbered only,26,768,768,0,0
+Numbered only,27,0,0,768,0
+Numbered only,28,768,768,0,0
+Numbered only,29,768,768,0,0
+Numbered only,30,0,0,768,0
+Numbered only,31,768,768,0,0
+Numbered only,32,768,768,0,0
+Numbered only,33,0,0,768,0
+Numbered only,34,768,768,0,0
+Numbered only,35,768,768,0,0
+Numbered only,36,0,0,768,0
+Numbered only,37,768,768,0,0
+Numbered only,38,768,768,0,0
+Numbered only,39,0,0,768,0
+Numbered only,40,768,768,0,0
+Numbered only,41,768,768,0,0
+Numbered only,42,0,0,768,0
+Numbered only,43,768,768,0,0
+Numbered only,44,768,768,0,0
+Numbered only,45,0,0,768,0
+Numbered only,46,768,768,0,0
+Numbered only,47,768,768,0,0
+Numbered only,48,0,0,768,0
+Numbered only,49,768,768,0,0
+Numbered only,50,768,768,0,0
+Numbered only,51,0,0,768,0
+Numbered only,52,768,768,0,0
+Numbered only,53,768,768,0,0
+Numbered only,54,0,0,768,0
+Numbered only,55,768,768,0,0
+Numbered only,56,768,768,0,0
+Numbered only,57,0,0,768,0
+Numbered only,58,768,768,0,0
+Numbered only,59,768,768,0,0
+Numbered only,60,0,0,768,0
+Numbered only,61,768,768,0,0
+Numbered only,62,768,768,0,0
+Numbered only,63,0,0,768,0
+Numbered only,64,768,768,0,0
+Numbered only,65,768,768,0,0
+Numbered only,66,0,0,768,0
+Numbered only,67,768,768,0,0
+Numbered only,68,768,768,0,0
+Numbered only,69,0,0,768,0
+Numbered only,70,768,768,0,0
+Numbered only,71,768,768,0,0
+Numbered only,72,0,0,768,0
+Numbered only,73,768,768,0,0
+Numbered only,74,768,768,0,0
+Numbered only,75,0,0,768,0
+Numbered only,76,768,768,0,0
+Numbered only,77,768,768,0,0
+Split and stacked,0,0,0,0,0
+Split and stacked,1,0,0,0,0
+Split and stacked,2,0,0,0,0
+Split and stacked,3,3,768,0,0
+Split and stacked,4,768,768,0,0
+Split and stacked,5,768,768,0,0
+Split and stacked,6,3,768,0,0
+Split and stacked,7,768,768,0,0
+Split and stacked,8,768,768,0,0
+Split and stacked,9,3,768,0,0
+Split and stacked,10,768,768,0,0
+Split and stacked,11,768,768,0,0
+Split and stacked,12,3,768,0,0
+Split and stacked,13,768,768,0,0
+Split and stacked,14,768,768,0,0
+Split and stacked,15,3,768,0,0
+Split and stacked,16,768,768,0,0
+Split and stacked,17,768,768,0,0
+Split and stacked,18,3,768,0,0
+Split and stacked,19,768,768,0,0
+Split and stacked,20,768,768,0,0
+Split and stacked,21,3,768,0,0
+Split and stacked,22,768,768,0,0
+Split and stacked,23,768,768,0,0
+Split and stacked,24,3,768,0,0
+Split and stacked,25,768,768,0,0
+Split and stacked,26,768,768,0,0
+Split and stacked,27,3,768,0,0
+Split and stacked,28,768,768,0,0
+Split and stacked,29,768,768,0,0
+Split and stacked,30,3,768,0,0
+Split and stacked,31,768,768,0,0
+Split and stacked,32,768,768,0,0
+Split and stacked,33,3,768,0,0
+Split and stacked,34,768,768,0,0
+Split and stacked,35,768,768,0,0
+Split and stacked,36,3,768,0,0
+Split and stacked,37,768,768,0,0
+Split and stacked,38,768,768,0,0
+Split and stacked,39,3,768,0,0
+Split and stacked,40,768,768,0,0
+Split and stacked,41,768,768,0,0
+Split and stacked,42,3,768,0,0
+Split and stacked,43,768,768,0,0
+Split and stacked,44,768,768,0,0
+Split and stacked,45,3,768,0,0
+Split and stacked,46,768,768,0,0
+Split and stacked,47,768,768,0,0
+Split and stacked,48,3,768,0,0
+Split and stacked,49,768,768,0,0
+Split and stacked,50,768,768,0,0
+Split and stacked,51,3,768,0,0
+Split and stacked,52,768,768,0,0
+Split and stacked,53,768,768,0,0
+Split and stacked,54,3,768,0,0
+Split and stacked,55,768,768,0,0
+Split and stacked,56,768,768,0,0
+Split and stacked,57,3,768,0,0
+Split and stacked,58,768,768,0,0
+Split and stacked,59,768,768,0,0
+Split and stacked,60,3,768,0,0
+Split and stacked,61,768,768,0,0
+Split and stacked,62,768,768,0,0
+Split and stacked,63,3,768,0,0
+Split and stacked,64,768,768,0,0
+Split and stacked,65,768,768,0,0
+Split and stacked,66,3,768,0,0
+Split and stacked,67,768,768,0,0
+Split and stacked,68,768,768,0,0
+Split and stacked,69,3,768,0,0
+Split and stacked,70,768,768,0,0
+Split and stacked,71,768,768,0,0
+Split and stacked,72,3,768,0,0
+Split and stacked,73,768,768,0,0
+Split and stacked,74,768,768,0,0
+Split and stacked,75,3,768,0,0
+Split and stacked,76,768,768,0,0
+Split and stacked,77,768,768,0,0

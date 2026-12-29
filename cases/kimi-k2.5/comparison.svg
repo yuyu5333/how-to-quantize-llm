@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 456" role="img" aria-labelledby="title" aria-describedby="description">
+<title id="title">Kimi-K2.5 / Requantizing packed weights</title>
+<desc id="description">Synthetic text projection. Compare each path with the same FP16 source. Metrics in order are Weight bytes and Vs FP16 (%). Original / 32, 1,728 and 15.88. Repack / 32, 1,728 and 15.88. Direct / 64, 1,632 and 21.11. Via INT4 / 64, 1,632 and 20.81. Direct / 128, 1,584 and 24.41. Via INT4 / 128, 1,584 and 25.39.</desc>
+<rect width="960" height="456" rx="14" fill="#101e30"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f2f7fc">
+<text x="26" y="39" font-size="25" fill="#f2f7fc" font-weight="bold">Kimi-K2.5 / Requantizing packed weights</text>
+<text x="26" y="67" font-size="17" fill="#c7d8e9">Synthetic text projection. Compare each path with the same FP16 source.</text>
+<path d="M26 86H934" stroke="#394c62"/>
+<text x="26" y="118" font-size="17" fill="#c7d8e9">Variant</text>
+<text x="26" y="160" font-size="17" fill="#f2f7fc">Original / 32</text>
+<text x="26" y="206" font-size="17" fill="#f2f7fc">Repack / 32</text>
+<text x="26" y="252" font-size="17" fill="#f2f7fc">Direct / 64</text>
+<text x="26" y="298" font-size="17" fill="#f2f7fc">Via INT4 / 64</text>
+<text x="26" y="344" font-size="17" fill="#f2f7fc">Direct / 128</text>
+<text x="26" y="390" font-size="17" fill="#f2f7fc">Via INT4 / 128</text>
+<text x="248" y="118" font-size="18" fill="#5de2c5" font-weight="bold">Weight bytes</text>
+<rect x="248" y="146" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="146" width="212" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="160" text-anchor="end" font-size="17">1,728</text>
+<rect x="248" y="192" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="192" width="212" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="206" text-anchor="end" font-size="17">1,728</text>
+<rect x="248" y="238" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="238" width="200.22222" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="252" text-anchor="end" font-size="17">1,632</text>
+<rect x="248" y="284" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="284" width="200.22222" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="298" text-anchor="end" font-size="17">1,632</text>
+<rect x="248" y="330" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="330" width="194.33333" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="344" text-anchor="end" font-size="17">1,584</text>
+<rect x="248" y="376" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="248" y="376" width="194.33333" height="16" rx="3" fill="#5de2c5"/>
+<text x="570" y="390" text-anchor="end" font-size="17">1,584</text>
+<path d="M248 413v-5h212v5" stroke="#7690aa" fill="none"/>
+<g font-size="15" fill="#bfd0e2">
+<text x="248" y="434">0</text>
+<text x="460" y="434" text-anchor="end">1,728</text>
+</g>
+<text x="612" y="118" font-size="18" fill="#ffc277" font-weight="bold">Vs FP16 (%)</text>
+<rect x="612" y="146" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="146" width="132.59061" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="160" text-anchor="end" font-size="17">15.88</text>
+<rect x="612" y="192" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="192" width="132.59061" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="206" text-anchor="end" font-size="17">15.88</text>
+<rect x="612" y="238" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="238" width="176.19905" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="252" text-anchor="end" font-size="17">21.11</text>
+<rect x="612" y="284" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="284" width="173.70949" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="298" text-anchor="end" font-size="17">20.81</text>
+<rect x="612" y="330" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="330" width="203.81669" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="344" text-anchor="end" font-size="17">24.41</text>
+<rect x="612" y="376" width="212" height="16" rx="3" fill="#2a4056"/>
+<rect x="612" y="376" width="212" height="16" rx="3" fill="#ffc277"/>
+<text x="934" y="390" text-anchor="end" font-size="17">25.39</text>
+<path d="M612 413v-5h212v5" stroke="#7690aa" fill="none"/>
+<g font-size="15" fill="#bfd0e2">
+<text x="612" y="434">0</text>
+<text x="824" y="434" text-anchor="end">25.39</text>
+</g>
+</g></svg>
