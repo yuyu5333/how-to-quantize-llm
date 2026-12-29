@@ -1,4 +1,4 @@
-"""Inspect finite FP4, NVFP4, MXFP4 and MXFP8 codes without a GPU."""
+"""Inspect plain and block-scaled FP4 and FP8 codes on a CPU."""
 
 import argparse
 import math
@@ -20,14 +20,17 @@ def positive_grid(mantissa: int, bias: int, last_code: int) -> tuple[float, ...]
 E2M1 = positive_grid(1, 1, 7)
 E4M3 = positive_grid(3, 7, 126)  # E4M3FN, max finite 448
 E5M2 = positive_grid(2, 15, 123)  # max finite 57344
-# Each entry names the element grid and number of consecutive elements per scale.
+# Each entry gives the element grid and block size. Size 1 means unscaled.
 FORMATS = {
     "fp4": (E2M1, 1),  # unscaled, no scale bytes
+    "fp8": (E4M3, 1),
+    "fp8-e5m2": (E5M2, 1),
     "nvfp4": (E2M1, 16),
     "mxfp4": (E2M1, 32),
     "mxfp8": (E4M3, 32),
     "mxfp8-e5m2": (E5M2, 32),
 }
+COMPARISON = ("fp8", "nvfp4", "mxfp4", "mxfp8")
 EXAMPLE = [0.125, -0.25, 0.75, 1.5] * 4 + [-0.5, 1.0, 3.0, 12.0] * 4
 
 
@@ -69,7 +72,7 @@ class Encoded:
         return len(self.data) + len(self.scales) + len(self.global_bytes)
 
     def steps(self) -> list[float]:
-        if self.kind == "fp4":
+        if FORMATS[self.kind][1] == 1:
             return [1.0] * self.count
         if self.kind == "nvfp4":
             multiplier = struct.unpack("<f", self.global_bytes)[0]
@@ -142,7 +145,7 @@ def main():
     values = EXAMPLE[:16] + [-0.5, 1, 3, args.peak] * 4
     print("Input (each quartet repeats four times):", values[:4], values[16:20])
     print("format         codes  scales  global  total      RMSE  scale bytes (hex)")
-    for kind in [args.format] if args.format else FORMATS:
+    for kind in [args.format] if args.format else COMPARISON:
         row = encode(values, kind)
         restored = row.decode()
         rmse = math.sqrt(

@@ -54,10 +54,12 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.01
 
 | Format | Element | Values per block | Block scale | Bytes for one 32-value tensor |
 | --- | --- | ---: | --- | ---: |
-| [Raw FP4](lessons/07-nvfp4.md) | E2M1 | — | None | 16 |
+| [FP8](lessons/09-mxfp8.md#plain-fp8) | E4M3 or E5M2 | — | None | 32 |
 | [NVFP4](lessons/07-nvfp4.md) | E2M1 | 16 | E4M3, plus one FP32 multiplier per tensor | 22 |
 | [MXFP4](lessons/08-mxfp4.md) | E2M1 | 32 | E8M0 | 17 |
-| [MXFP8](lessons/09-mxfp8.md) | E4M3 or E5M2 | 32 | E8M0 | 33 |
+| [MXFP8](lessons/09-mxfp8.md#mxfp8) | E4M3 or E5M2 | 32 | E8M0 | 33 |
+
+Here FP8 stores one byte per value with no separate scale. MXFP8 adds one E8M0 scale byte per 32 values.
 
 The [encoder](quantlab/formats.py) prints the data bytes, scale bytes and reconstructed values for a selected format. These are finite-number reference examples with linear storage. The byte counts exclude hardware alignment and file headers.
 
@@ -109,7 +111,7 @@ Run `python3 -m quantlab.inspect_config path/to/config.json` with a local file. 
 | [06 · AWQ and GPTQ](lessons/06-awq-gptq.md) | What changes when calibration data is available? | Channel search, error compensation and coverage |
 | [07 · FP4 and NVFP4](lessons/07-nvfp4.md) | How do you decode a floating-point nibble? | E2M1 and two levels of scaling |
 | [08 · MXFP4](lessons/08-mxfp4.md) | How can a small change double a scale? | Power-of-two scales and custom group sizes |
-| [09 · MXFP8](lessons/09-mxfp8.md) | When does an extra fraction bit help? | E4M3, E5M2 and the block axis |
+| [09 · FP8 and MXFP8](lessons/09-mxfp8.md) | When does an extra fraction bit help? | E4M3, E5M2 and the block axis |
 | [10 · QAD](lessons/10-qad.md) | When should the student learn under quantization? | Full updates, scale-only training and export |
 | [11 · KV cache](lessons/11-kv-cache.md) | What grows after the weights fit? | KVBit, group headers and the RoPE tail |
 | [12 · Checkpoint lab](lessons/12-checkpoint.md) | Can you pack a projection from your own model? | Local Safetensors, INT4 and a clean reload |
