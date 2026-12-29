@@ -30,7 +30,7 @@ FORMATS = {
     "mxfp8": (E4M3, 32),
     "mxfp8-e5m2": (E5M2, 32),
 }
-COMPARISON = ("fp8", "nvfp4", "mxfp4", "mxfp8")
+COMPARISON = ("fp8", "mxfp8", "fp4", "nvfp4", "mxfp4")
 EXAMPLE = [0.125, -0.25, 0.75, 1.5] * 4 + [-0.5, 1.0, 3.0, 12.0] * 4
 
 
