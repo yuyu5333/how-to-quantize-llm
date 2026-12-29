@@ -75,16 +75,23 @@ python3 -m quantlab.storage
 
 # Compare rounding errors on the same 32 sample weights.
 python3 -m quantlab.formats
+```
 
-# The last 16 weights repeat [-0.5, 1.0, 3.0, peak] four times.
-# Set peak to 12.00. The largest FP4 value is 6, so a scale of 2 fits exactly.
+### Why try 12.00 and 12.01?
+
+**Format.** An MXFP4 block stores 32 four-bit E2M1 numbers and one shared E8M0 scale. The largest E2M1 magnitude is 6. The scale is a power of two.
+
+**Scale selection.** The last 16 inputs repeat `[-0.5, 1.0, 3.0, peak]` four times. `--peak` sets those four input values. The demo then picks the smallest power of two `S` for which `6 × S` covers the largest magnitude in the whole block. At 12.01 this gives 4. The exponent alignment rule in OCP §6.3 gives 2 on the same inputs and clips the peak to 12.
+
+```bash
+# A scale of 2 covers inputs up to 6 × 2 = 12.
 python3 -m quantlab.formats --format mxfp4 --peak 12.00
 
-# Raise peak by 0.01. The next power-of-two scale is 4.
+# With this demo's policy, 12.01 pushes the shared scale from 2 to 4.
 python3 -m quantlab.formats --format mxfp4 --peak 12.01
 ```
 
-**Watch the unchanged weight 1.0.** The 32 weights share one scale. When `Steps` doubles from `[2.0]` to `[4.0]`, that weight decodes to 0.0 instead of 1.0. [See the rounding step](lessons/08-mxfp4.md#cross-a-boundary).
+**Element rounding.** The demo rounds each weight divided by `S` to the nearest E2M1 value. Watch the unchanged weight 1.0. At scale 2, `1 / 2 = 0.5` fits exactly. At scale 4, `1 / 4 = 0.25` is halfway between 0 (`0000`) and 0.5 (`0001`). Ties go to the code ending in zero, so the weight decodes to 0. [Compare both policies step by step](lessons/08-mxfp4.md#cross-a-boundary).
 
 [Storage calculator](quantlab/storage.py) · [Floating-point lab](quantlab/formats.py) · [Integer lab](lessons/02-grouping.md)
 
@@ -135,7 +142,7 @@ Run `python3 -m quantlab.inspect_config path/to/config.json` with a local file. 
 | [05 · Data-free PTQ](lessons/05-data-free.md) | Which experts should be quantized? | MoE coverage and public model configurations |
 | [06 · AWQ and GPTQ](lessons/06-awq-gptq.md) | What changes when calibration data is available? | Channel search, error compensation and coverage |
 | [07 · FP4 and NVFP4](lessons/07-nvfp4.md) | How do you decode a floating-point nibble? | E2M1 and two levels of scaling |
-| [08 · MXFP4](lessons/08-mxfp4.md) | How can a small change double a scale? | Power-of-two scales and custom group sizes |
+| [08 · MXFP4](lessons/08-mxfp4.md) | When does a small change double the scale? | Block layout, scale selection and rounding |
 | [09 · FP8 and MXFP8](lessons/09-mxfp8.md) | When does an extra fraction bit help? | E4M3, E5M2 and the block axis |
 | [10 · QAD](lessons/10-qad.md) | When should the student learn under quantization? | Full updates, scale-only training and export |
 | [11 · KV cache](lessons/11-kv-cache.md) | What grows after the weights fit? | KVBit, group headers and the RoPE tail |
