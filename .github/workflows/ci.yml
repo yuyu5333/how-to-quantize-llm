@@ -1,0 +1,45 @@
+name: Tutorial checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} / ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            suite: stdlib
+          - python: "3.12"
+            suite: checkpoint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install checkpoint dependencies
+        if: matrix.suite == 'checkpoint'
+        run: python -m pip install -r requirements-checkpoint.txt
+      - name: Run the test suite
+        run: python -m unittest discover -s tests -v
+      - name: Replay the examples and check generated files
+        run: |
+          python -m quantlab
+          python -m quantlab.storage
+          python -m quantlab.formats --format mxfp4 --peak 12.01
+          python -m quantlab.mxfp4_boundary
+          python -m quantlab.cases all --check
+          python -m quantlab.report --plot
+          git diff --exit-code -- cases
