@@ -96,6 +96,10 @@ print(align, restore(align)[17:20])  # 2.0 [1.0, 3.0, 12.0]
 
 Both policies reconstruct the peak as 12. At scale 4, the normalized value 3.0025 rounds to 3. At scale 2, the normalized value 6.005 exceeds the E2M1 range and saturates at 6. Looking only at the peak would hide the different errors on the other weights.
 
+## What happens exactly at the endpoint?
+
+For a peak of 0.75, the smallest covering scale is 0.125. A floating-point implementation of the logarithmic formula can disagree with direct range comparisons. [Trace one scale byte through 32 weights](../cases/mxfp4-boundary/README.md) using a synthetic example from an H20 check. Run the CPU control first, then probe your own device if available.
+
 ## Check the block size at the reader
 
 A row of 96 values has three MXFP4 blocks, so expect 48 data bytes and three scale bytes before any padding. Check the logical shape, scale order and packing convention before decoding. [NVFP4](07-nvfp4.md) uses the same E2M1 elements with a different scale layout.

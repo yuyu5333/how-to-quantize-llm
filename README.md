@@ -1,5 +1,7 @@
 # How to Quantize an LLM
 
+[![Tutorial checks](https://github.com/yuyu5333/how-to-quantize-llm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yuyu5333/how-to-quantize-llm/actions/workflows/ci.yml) · [MIT License](LICENSE)
+
 **Why does a 27B model still take 18.56 GiB at four bits?** Storing every parameter in four bits would take **12.94 GiB**. In the archived Qwen export, keeping some parameters in BF16 added **4.16 GiB** above that estimate. Block scales added **1.44 GiB**. [Follow the remaining bytes](cases/qwen-27b/README.md#reconcile-the-nvfp4-package).
 
 This guide follows the same question from a single dot product to a packed checkpoint. Each lesson gives you a number to predict, a small experiment to run or a real export to inspect.
@@ -108,6 +110,8 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.01
 ```
 
 **Element rounding.** The demo rounds each weight divided by `S` to the nearest E2M1 value. Watch the unchanged weight 1.0. At scale 2, `1 / 2 = 0.5` fits exactly. At scale 4, `1 / 4 = 0.25` is halfway between 0 (`0000`) and 0.5 (`0001`). Ties go to the code ending in zero, so the weight decodes to 0. [Compare both policies step by step](lessons/08-mxfp4.md#cross-a-boundary).
+
+**[One scale byte changed 26 codes on H20](cases/mxfp4-boundary/README.md)**. Run `python3 -m quantlab.mxfp4_boundary` to reproduce the effect on a CPU. The example separates a deliberate scale change from a device-specific observation.
 
 [Storage calculator](quantlab/storage.py) · [Floating-point lab](quantlab/formats.py) · [Integer lab](lessons/02-grouping.md)
 
