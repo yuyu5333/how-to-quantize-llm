@@ -6,7 +6,6 @@ import subprocess
 from importlib.metadata import version as installed
 
 import torch
-from safetensors.torch import load_file, save_file
 
 from ..audit import digest, read_json, require_same, write_json
 from ..records import rows, write_rows
@@ -156,6 +155,8 @@ def probe(model, ids):
 
 
 def save_package(folder, source, version, data):
+    from safetensors.torch import save_file
+
     folder.mkdir()
     for file in AUX:
         shutil.copyfile(source / file, folder / file)
@@ -187,6 +188,8 @@ def verify_storage(folder, version, data, record):
 
 
 def read_package(folder, version):
+    from safetensors.torch import load_file
+
     require_same(
         read_json(folder / "format.json"), descriptor(version), "package format"
     )
@@ -203,6 +206,8 @@ def read_package(folder, version):
 
 @torch.inference_mode()
 def build(root, out):
+    from safetensors.torch import load_file
+
     initialize()
     out.mkdir(parents=True, exist_ok=False)
     source = root / "model"

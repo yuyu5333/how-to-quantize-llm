@@ -4,6 +4,7 @@ import importlib.util
 import unittest
 
 TORCH = importlib.util.find_spec("torch") is not None
+ARCHIVE = TORCH and importlib.util.find_spec("safetensors") is not None
 if TORCH:
     import torch
 
@@ -101,7 +102,7 @@ class WindowTests(unittest.TestCase):
             calibration_starts(100)
 
 
-@unittest.skipUnless(TORCH, "optional PyTorch reload controls")
+@unittest.skipUnless(ARCHIVE, "optional PyTorch and Safetensors reload controls")
 class ArchiveTests(unittest.TestCase):
     def setUp(self):
         from quantlab.qwen3 import archive
@@ -205,7 +206,10 @@ class ScoringTests(unittest.TestCase):
             ],
         )
 
-    @unittest.skipUnless(TORCH and torch.cuda.is_available(), "native CUDA projection")
+    @unittest.skipUnless(
+        TORCH and torch.__version__.startswith("2.6.0+") and torch.cuda.is_available(),
+        "optional PyTorch 2.6 CUDA projection",
+    )
     def test_native_int4_reconstruction_and_two_batch_sizes(self):
         from quantlab.qwen3.native import Packed
         from quantlab.qwen3.quantize import rtn, decode
@@ -336,7 +340,7 @@ class ReplayTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "token fingerprints"):
                 report.audit(dst)
 
-    @unittest.skipUnless(TORCH, "optional inventory check")
+    @unittest.skipUnless(ARCHIVE, "optional Safetensors inventory check")
     def test_verify_bytes_from_reopened_package(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory

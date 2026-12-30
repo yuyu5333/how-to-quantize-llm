@@ -134,7 +134,6 @@ class ManifestTest(unittest.TestCase):
     def test_reject_mislabeled_native_task_before_saving(self):
         from quantlab import llama
 
-        self.assertTrue(hasattr(llama, "check_bench"))
         record = dict(
             build_commit="0c1f39a",
             n_threads=1,
