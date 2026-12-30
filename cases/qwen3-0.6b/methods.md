@@ -50,6 +50,42 @@ The package includes one BF16 gain per input channel of each matrix. That adds 5
 
 No activation-order permutation, sequential layer refit or test-driven scale selection is used. Compare V6 to V3 to isolate compensation. [Work through two correlated columns](../../lessons/06-awq-gptq.md#gptq-changes-the-weights-still-waiting-to-be-rounded).
 
+### Count the changed codes in the reloaded files
+
+For a direct check, run this after [building the packages](README.md#rebuild-the-models). It reads the files independently of the course loader. Count both nibbles separately and require exact equality for every other tensor.
+
+```bash
+# Use the Python environment and run variable from the rebuild instructions.
+python - "$run/models" <<'PY'
+import sys
+from pathlib import Path
+
+import numpy as np
+from safetensors import safe_open
+
+root = Path(sys.argv[1])
+with safe_open(root / "V3/model.safetensors", framework="pt") as a, safe_open(
+    root / "V6/model.safetensors", framework="pt"
+) as b:
+    assert a.keys() == b.keys()
+    changed = total = scales = 0
+    for key in a.keys():
+        x, y = a.get_tensor(key), b.get_tensor(key)
+        if key.endswith(".codes"):
+            delta = x.numpy() ^ y.numpy()
+            # A byte can have zero, one or two changed nibbles.
+            changed += np.count_nonzero(delta >> 4) + np.count_nonzero(delta & 15)
+            total += 2 * delta.size
+        else:
+            assert x.equal(y), key
+            scales += int(key.endswith(".scales"))
+    assert (scales, total) == (196, 440401920)
+    print(f"{changed:,} of {total:,} codes changed ({changed / total:.2%})")
+PY
+```
+
+On the recorded run, **90,484,172 of 440,401,920 codes changed (20.55%)**. All 196 scale tensors and the untouched BF16 tensors matched. Compare that with the perplexity change. A changed code alone does not say whether the new prediction is better.
+
 ## V7 · Follow two codes through a byte
 
 For INT4, add 8 to each signed code. Put the even column in the high nibble and the odd column in the low nibble. For `[-7, 7]` the stored byte is `0x1f`. Subtracting the bias after unpacking recovers the two codes. The packer checks the complete integer round trip. This encoding is specific to this loader.

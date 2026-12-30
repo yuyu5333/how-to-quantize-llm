@@ -51,7 +51,7 @@ Each solver starts from V0. V1–V6 decode to BF16 **before** the dense forward 
 
 **First, change just the scale granularity.** V2 adds 688,325 package bytes over V1 and recovers most of the gap to BF16. That observation applies to this checkpoint and test stream.
 
-**Then hold storage fixed.** V3 and V6 have the same scales. Allowing each rounding error to affect the remaining columns lowers perplexity by 8.724. V4 reaches 32.470 with a different scale search. V4 versus V6 compares two complete recipes, so the gap cannot be attributed to a single change.
+**Then hold storage fixed.** V3 and V6 have the same scales. Allowing each rounding error to affect the remaining columns [changes 20.55% of the codes](methods.md#count-the-changed-codes-in-the-reloaded-files) and lowers perplexity by about 8.72. V4 reaches 32.470 with a different scale search. V4 versus V6 compares two complete recipes, so the gap cannot be attributed to a single change.
 
 **Keep the counterexample.** V5 agrees with V0 more often than V4 and has a slightly higher hit rate. Its perplexity is worse. Argmax ignores the probability assigned to the correct token when the winning token stays the same. [Follow the calibration and test errors](methods.md#where-the-local-objective-breaks-down).
 
