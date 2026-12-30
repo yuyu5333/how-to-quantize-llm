@@ -357,3 +357,75 @@ class ReplayTests(unittest.TestCase):
             (folder / ".extra").write_bytes(b"")
             with self.assertRaises(ValueError):
                 archive.verify_storage(folder, "V0", data, saved)
+
+
+class LayerDiagnostics(unittest.TestCase):
+    def test_target_sweep_and_paired_counts(self):
+        from quantlab.qwen3 import TARGETS, VERSIONS, layers
+
+        data = [
+            dict(
+                projection=name,
+                version=v,
+                weights=0.1,
+                outputs=0.3 if v == "V4" else 0.2,
+            )
+            for name in TARGETS
+            for v in VERSIONS[1:]
+        ]
+        layers.verify(data)
+        self.assertEqual(layers.wins(data, "V5", "V4"), (196, 0, 0))
+        self.assertEqual(layers.wins(data, "V6", "V3"), (0, 196, 0))
+        for bad in (
+            data[:-1],
+            [data[1], *data[1:]],
+            [dict(data[0], outputs="inf"), *data[1:]],
+        ):
+            with self.assertRaises(ValueError):
+                layers.verify(bad)
+
+    @unittest.skipUnless(TORCH, "optional Torch residual")
+    def test_null_direction_has_weight_error_but_no_output_error(self):
+        from quantlab.qwen3.layers import residual
+
+        x = torch.tensor([[2.0, 2.0], [-1.0, -1.0]])
+        w = torch.tensor([[0.0, 1.0]])
+        got = residual(w, torch.tensor([[1.0, 0.0]]), x)
+        self.assertAlmostEqual(got["weights"], 2**0.5, places=6)
+        self.assertEqual(got["outputs"], 0.0)
+        self.assertEqual(residual(w, w, x), {"weights": 0.0, "outputs": 0.0})
+
+
+class DownloadTests(unittest.TestCase):
+    def test_mirror_changes_only_the_origin_and_cannot_override_checksums(self):
+        import io
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from quantlab.qwen3 import inputs as src
+
+        for file in src.FILES:
+            self.assertEqual(
+                src.url(file, "https://mirror.example/"),
+                src.url(file).replace("huggingface.co", "mirror.example"),
+            )
+        for bad in (
+            "file:///assets",
+            "http://mirror.example",
+            "https://mirror.example/?q=x",
+            "https://mirror.example/nested",
+            "https://user@mirror.example",
+        ):
+            with self.assertRaises(ValueError):
+                src.url("model/config.json", bad)
+        with (
+            tempfile.TemporaryDirectory() as path,
+            patch.object(
+                src.urllib.request, "urlopen", return_value=io.BytesIO(b"wrong")
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "unexpected download"):
+                src.verify_inputs(
+                    Path(path), download=True, endpoint="https://mirror.example"
+                )
+            self.assertFalse((Path(path) / "model/config.json").exists())

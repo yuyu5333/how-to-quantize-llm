@@ -1,0 +1,95 @@
+{
+  "protocol": {
+    "activation": "bf16",
+    "attention": "sdpa",
+    "batch": 1,
+    "cache": "dynamic",
+    "contexts": [
+      128,
+      512
+    ],
+    "cuda_build": "12.4",
+    "decode": 32,
+    "driver": "580.95.05",
+    "gpu": "NVIDIA RTX 5880 Ada Generation",
+    "inputs": "test-prefix-then-forced-continuation",
+    "logits_to_keep": 1,
+    "micro": {
+      "graph_calls": 32,
+      "layer": 0,
+      "m": [
+        1,
+        2,
+        4,
+        8,
+        15,
+        16,
+        17,
+        31,
+        32,
+        33,
+        64,
+        128,
+        256,
+        512
+      ],
+      "max_relative_l2": 0.015,
+      "projections": [
+        "self_attn.q_proj",
+        "self_attn.k_proj",
+        "self_attn.o_proj",
+        "mlp.gate_proj",
+        "mlp.down_proj"
+      ],
+      "seed": 0,
+      "trials": 8
+    },
+    "mode": "eager",
+    "orders": [
+      [
+        "V0",
+        "V6",
+        "V8"
+      ],
+      [
+        "V0",
+        "V8",
+        "V6"
+      ],
+      [
+        "V6",
+        "V0",
+        "V8"
+      ],
+      [
+        "V6",
+        "V8",
+        "V0"
+      ],
+      [
+        "V8",
+        "V0",
+        "V6"
+      ],
+      [
+        "V8",
+        "V6",
+        "V0"
+      ]
+    ],
+    "profile": "separate-prefill-and-first-cached-step",
+    "quality_sha256": "5b416def9865ddefb66fb6c6ed4e1d844d8446d97d441e8d869a0bcfb9429687",
+    "reduced_bf16_reduction": false,
+    "schema": "quantlab.qwen3.performance.v1",
+    "tf32": false,
+    "torch": "2.6.0",
+    "transformers": "4.51.3",
+    "trials": 7,
+    "warmup": 3
+  },
+  "sha256": {
+    "micro.csv": "9f6a56541b9757d7bcb97eba01a501906841d012c1178d166944701d9b713e84",
+    "profile.csv": "b3daac228256c79f6b24dac9c93f8347acf882154b28b04ca8cb32d1f7471cb3",
+    "timing.csv": "c3c311b4df910e1738b7c5bd52a16d70935c3ac69391fbaa3bd27e450849378f"
+  }
+}

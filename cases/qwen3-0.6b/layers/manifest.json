@@ -1,0 +1,12 @@
+{
+  "protocol": {
+    "compute": "fp32",
+    "error": "relative-frobenius",
+    "inputs": "bf16-training-activations",
+    "quality_sha256": "5b416def9865ddefb66fb6c6ed4e1d844d8446d97d441e8d869a0bcfb9429687",
+    "schema": "quantlab.qwen3.layers.v1"
+  },
+  "sha256": {
+    "layers.csv": "cb495456731ab7551f0652e99b725750b319ea7db816788e6f0e31458ceb87d9"
+  }
+}

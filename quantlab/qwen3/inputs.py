@@ -1,6 +1,7 @@
 """Pinned public sources and deterministic, disjoint calibration and test windows."""
 
 import argparse
+import re
 import shutil
 import urllib.request
 from pathlib import Path
@@ -25,27 +26,34 @@ CONTEXT = 512
 BATCH = 4
 
 
-def url(name):
+HUB = "https://huggingface.co"
+
+
+def url(name, endpoint=HUB):
+    if not re.fullmatch(r"https://[A-Za-z0-9.-]+/?", endpoint):
+        raise ValueError("expected an HTTPS Hub origin without credentials or path")
+    endpoint = endpoint.rstrip("/")
     if name.startswith("model/"):
-        return f"https://huggingface.co/{MODEL}/resolve/{MODEL_REV}/{Path(name).name}"
+        return f"{endpoint}/{MODEL}/resolve/{MODEL_REV}/{Path(name).name}"
     split = Path(name).stem
     return (
-        f"https://huggingface.co/datasets/{DATASET}/resolve/{DATA_REV}/"
+        f"{endpoint}/datasets/{DATASET}/resolve/{DATA_REV}/"
         f"wikitext-2-raw-v1/{split}-00000-of-00001.parquet"
     )
 
 
-def verify_inputs(root, download=False):
+def verify_inputs(root, download=False, endpoint=HUB):
     for name, expected in FILES.items():
         path = root / name
         if download and not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             part = path.with_suffix(path.suffix + ".part")
-            with (
-                urllib.request.urlopen(url(name), timeout=120) as src,
-                part.open("wb") as dst,
-            ):
-                shutil.copyfileobj(src, dst, length=1 << 20)
+            request = urllib.request.Request(
+                url(name, endpoint), headers={"User-Agent": "quantlab-qwen3/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=120) as src:
+                with part.open("wb") as dst:
+                    shutil.copyfileobj(src, dst, length=1 << 20)
             if digest(part) != expected:
                 raise ValueError(f"unexpected download for {name}")
             part.replace(path)
@@ -93,6 +101,9 @@ if __name__ == "__main__":
         action="store_true",
         help="fetch missing files from the public Hub",
     )
+    parser.add_argument(
+        "--endpoint", default=HUB, help="optional HTTPS Hub mirror for downloads"
+    )
     args = parser.parse_args()
-    verify_inputs(args.root, args.download)
+    verify_inputs(args.root, args.download, args.endpoint)
     print(f"Verified {len(FILES)} public model and dataset files.")

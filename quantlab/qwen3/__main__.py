@@ -23,8 +23,25 @@ def main():
     p.add_argument("--inputs", required=True, type=Path)
     p.add_argument("--models", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
+    p = commands.add_parser(
+        "benchmark", help="compare V0, expanded V6 and native V8 on CUDA"
+    )
+    p.add_argument("--inputs", required=True, type=Path)
+    p.add_argument("--models", required=True, type=Path)
+    p.add_argument("--quality", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p = commands.add_parser(
+        "performance", help="replay the matched inference measurements offline"
+    )
+    p.add_argument("directory", type=Path, nargs="?", default=CASE / "performance")
+    p.add_argument("--quality", type=Path, default=CASE / "quality")
     args = parser.parse_args()
     try:
+        if args.command == "performance":
+            from .timings import audit, render
+
+            print(render(*audit(args.directory, args.quality)))
+            return
         if args.command == "audit":
             from .report import audit, quality_table
 
@@ -39,6 +56,10 @@ def main():
             from .archive import build
 
             build(args.inputs, args.out)
+        elif args.command == "benchmark":
+            from .perf import benchmark
+
+            benchmark(args.inputs, args.models, args.quality, args.out)
         else:
             from .score import score
 
