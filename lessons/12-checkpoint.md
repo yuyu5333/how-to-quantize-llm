@@ -54,4 +54,6 @@ The archive records the key, logical shape, group size, packed codes and scales.
 
 A serving engine needs a specific tensor layout, scale convention and loader. This archive is for learning and inspection. For a full export, inventory every target, preserve untouched tensors, update the shard index and quantization metadata, then [validate a fresh load](../cases/qwen-27b/README.md).
 
+**Continue with real loaders.** [Read one GGUF directory](../cases/gguf/README.md) and check which layers stayed at higher precision. Then [change an EXL2 group allocation](../toolkits/exl2.md) without increasing the file size.
+
 [Back to How to Quantize an LLM](../README.md)

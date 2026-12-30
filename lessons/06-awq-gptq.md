@@ -29,4 +29,6 @@ Imagine two calibration streams, each containing twelve rows. Stream A repeats o
 
 For a fair AWQ and GPTQ comparison, keep the calibration examples and their order fixed. Record how many distinct examples and valid tokens were observed, and check which expert paths were activated. Compare the same target set and activation policy with a disjoint holdout through the same loader. The [public model guide](../models/README.md) gives four ways to check a target set before collecting statistics.
 
+**Try both on one layer.** The [three-bit comparison](../cases/extreme/README.md#run-one-method) keeps the grid and inputs fixed. Compare GPTQ with RTN at identical file sizes, then locate the extra AWQ scales in the [byte ledger](../cases/extreme/fields.csv).
+
 [Next · Decode a floating-point nibble](07-nvfp4.md) · [Guide](../README.md)

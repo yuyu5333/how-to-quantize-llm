@@ -23,3 +23,12 @@ synthetic:
 .PHONY: cases
 cases:
 	$(PYTHON) -m quantlab.cases all --check
+
+.PHONY: lowbit
+lowbit:
+	$(PYTHON) -m quantlab.gguf
+	$(PYTHON) -m quantlab.gguf --compare Q4_0 Q4_K
+	$(PYTHON) -m quantlab.gguf --timing
+	$(PYTHON) -m quantlab.exl2
+	$(PYTHON) -m quantlab.extreme --escapes 457 458
+	$(PYTHON) -m quantlab.extreme --check

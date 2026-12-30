@@ -14,6 +14,10 @@ jobs:
     name: Python ${{ matrix.python }} / ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -31,7 +35,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install checkpoint dependencies
         if: matrix.suite == 'checkpoint'
-        run: python -m pip install -r requirements-checkpoint.txt
+        run: python -m pip install -r requirements-checkpoint.txt -c requirements-extreme.txt
       - name: Run the test suite
         run: python -m unittest discover -s tests -v
       - name: Replay the examples and check generated files
@@ -41,5 +45,11 @@ jobs:
           python -m quantlab.formats --format mxfp4 --peak 12.01
           python -m quantlab.mxfp4_boundary
           python -m quantlab.cases all --check
+          make lowbit PYTHON=python
           python -m quantlab.report --plot
           git diff --exit-code -- cases
+      - name: Fit and reload the synthetic projections
+        if: matrix.suite == 'checkpoint'
+        run: |
+          python -m quantlab.extreme --run all --out outputs/extreme --check
+          python -m quantlab.extreme.verify outputs/extreme

@@ -7,4 +7,6 @@ __pycache__/
 *.bin
 *.pt
 *.npz
+*.gguf
+*.logits
 outputs/
