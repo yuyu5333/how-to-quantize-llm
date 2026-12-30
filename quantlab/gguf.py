@@ -8,9 +8,35 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+from .audit import check_manifest, gpu_name, read_json
 from .records import rows
 
 CASE = Path(__file__).resolve().parents[1] / "cases" / "gguf"
+# Use --pure to isolate a type. A bare Q4_K on the CLI aliases Q4_K_M.
+PURE = (
+    "Q4_0",
+    "Q4_1",
+    "Q8_0",
+    "Q2_K",
+    "Q3_K",
+    "Q4_K",
+    "Q5_K",
+    "Q6_K",
+    "IQ1_S",
+    "IQ2_XXS",
+    "IQ3_XXS",
+    "IQ4_XS",
+)
+PRESETS = (
+    "F16",
+    "BF16",
+    *PURE,
+    "Q4_K_S",
+    "Q4_K_M",
+    "Q4_K_M-no-imatrix",
+    "Q4_K_M-stock",
+    "IQ1_S-stock",
+)
 
 # ggml type ID -> name, weights in a block, bytes including the block headers.
 # Keep this subset in sync with the pinned gguf-py constants in the integration run.
@@ -259,24 +285,85 @@ def trace(folder=CASE):
     )
 
 
-def timings(csv_file):
-    for row in rows(csv_file):
+def timings(csv_file, *, partial=False):
+    """Validate the whole trial set before printing any rates."""
+    names = [f"ns_{i}" for i in range(1, 8)]
+    tasks = {(128, 0), (0, 64)}
+    expected = {(p, pp, tg) for p in PRESETS for pp, tg in tasks}
+    seen = set()
+    report = []
+    for row in rows(csv_file, ["preset", "pp", "tg", *names]):
         pp, tg = int(row["pp"]), int(row["tg"])
-        samples = [int(ns) for k, ns in row.items() if k.startswith("ns_")]
-        if (
-            (pp, tg) not in [(128, 0), (0, 64)]
-            or len(samples) != 7
-            or min(samples) <= 0
-        ):
-            raise ValueError("unexpected benchmark task or samples")
+        key = row["preset"], pp, tg
+        if key not in expected or key in seen:
+            raise ValueError(f"unknown or duplicate benchmark task {key}")
+        seen.add(key)
+        samples = [int(row[name]) for name in names]
+        if not 0 < min(samples) <= max(samples) < 2**63:
+            raise ValueError(f"invalid duration for {key}")
         rates = [(pp + tg) * 1e9 / ns for ns in samples]
-        yield (
-            row["preset"],
-            ("pp128" if pp else "tg64"),
-            statistics.median(rates),
-            min(rates),
-            max(rates),
+        report.append(
+            (
+                row["preset"],
+                ("pp128" if pp else "tg64"),
+                statistics.median(rates),
+                min(rates),
+                max(rates),
+            )
         )
+    if not partial and seen != expected:
+        raise ValueError(f"missing benchmark tasks {sorted(expected - seen)}")
+    return report
+
+
+EVIDENCE = ("runs.csv", "tensors.csv", "q4k.json", "timing.csv")
+
+
+def protocol(gpu):
+    return dict(
+        schema="quantlab.gguf.v1",
+        source="synthetic-llama-1301",
+        parameters=2885888,
+        llama_cpp="0c1f39a",
+        backend="CUDA",
+        gpu=gpu_name(gpu),
+        offloaded_layers=5,
+        threads=1,
+        flash_attention=False,
+        kv="f16",
+        context=256,
+        requested_batch=2048,
+        requested_microbatch=512,
+        prompt_tokens=128,
+        generation_tokens=64,
+        depth=0,
+        effective_batch_limits=[128, 64],
+        effective_microbatch_limits=[128, 64],
+        warmup_tokens=[128, 1],
+        trials=7,
+        unit="ns",
+        presets=list(PRESETS),
+        calibration=dict(seed=1302, chunks=6, context=64, projections=29),
+        comparison=dict(device="cpu", seed=1303, reference="F16", predictions=186),
+    )
+
+
+def audit(folder):
+    record = read_json(folder / "manifest.json")
+    check_manifest(folder, protocol(record["protocol"]["gpu"]), EVIDENCE)
+    results = list(replay(folder))
+    if [p for p, _, _ in results] != list(PRESETS):
+        raise ValueError("the run must include every preset")
+    if rows(folder / "tensors.csv") != rows(CASE / "tensors.csv"):
+        raise ValueError("unexpected shapes or type mix")
+    for (p, layout, _), (_, expected, _) in zip(results, replay()):
+        if layout != expected:
+            raise ValueError(f"unexpected file layout for {p}")
+    report = timings(folder / "timing.csv")
+    trace(folder)
+    print(
+        f"Verified {len(results)} files' ledgers, {len(report)} tasks and {7 * len(report)} timings."
+    )
 
 
 def compare(first, second, *, tensors=False):
@@ -317,6 +404,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     choice = ap.add_mutually_exclusive_group()
     choice.add_argument(
+        "--audit",
+        type=Path,
+        nargs="?",
+        const=CASE,
+        help="check one complete run, including settings and file hashes",
+    )
+    choice.add_argument(
         "--compare",
         nargs=2,
         metavar=("FIRST", "SECOND"),
@@ -339,7 +433,22 @@ def main():
         action="store_true",
         help="show tensor details or list type changes with --compare",
     )
+    ap.add_argument(
+        "--partial",
+        action="store_true",
+        help="allow a nonempty subset of the timing tasks",
+    )
     args = ap.parse_args()
+    if args.partial and not args.timing:
+        ap.error("--partial requires --timing")
+    if args.audit:
+        if args.tensors:
+            ap.error("use --tensors with a file or comparison")
+        try:
+            audit(args.audit)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            ap.error(str(exc))
+        return
     if args.compare:
         try:
             print(compare(*args.compare, tensors=args.tensors))
@@ -349,8 +458,14 @@ def main():
     if args.timing:
         if args.tensors:
             ap.error("--tensors needs a layout, not a timing report")
+        try:
+            report = timings(args.timing, partial=args.partial)
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
+        if args.partial:
+            print(f"Partial mode: {len(report)} of {2 * len(PRESETS)} tasks")
         print("preset  task   median [min, max] tokens/s")
-        for preset, task, mid, low, high in timings(args.timing):
+        for preset, task, mid, low, high in report:
             print(f"{preset:<18} {task:5} {mid:.1f} [{low:.1f}, {high:.1f}]")
         return
     if args.file:

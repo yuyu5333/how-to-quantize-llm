@@ -26,6 +26,7 @@ cases:
 
 .PHONY: lowbit
 lowbit:
+	$(PYTHON) -m quantlab.gguf --audit
 	$(PYTHON) -m quantlab.gguf
 	$(PYTHON) -m quantlab.gguf --compare Q4_0 Q4_K
 	$(PYTHON) -m quantlab.gguf --timing
