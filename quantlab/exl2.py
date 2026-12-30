@@ -4,7 +4,8 @@ import argparse
 import math
 from pathlib import Path
 
-from .gguf import CASE, rows
+from .gguf import CASE
+from .records import rows, write_rows
 
 WIDTH = 512
 GROUP = 128
@@ -57,7 +58,6 @@ def run(folder):
     from exllamav2.conversion.adaptivegptq import AdaptiveGPTQ
     from exllamav2.conversion.qparams import QParams
     from safetensors.torch import load_file, save_file
-    from .llama import write_rows
 
     if torch.cuda.device_count() != 1:
         raise ValueError("select one visible GPU")

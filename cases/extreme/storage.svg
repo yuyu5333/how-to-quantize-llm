@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 466" role="img" aria-labelledby="title desc">
+<title id="title">How much space do two-bit indices really take?</title>
+<desc id="desc">Codes plus side data per original weight on a synthetic matrix. The E8 run after STE exceeds three-bit RTN due to escape records.</desc>
+<rect width="980" height="466" rx="18" fill="#101b2b"/>
+<g font-family="system-ui, sans-serif" fill="#eef5fb">
+<text x="32" y="44" font-size="26" font-weight="700">Where do the extra bits go?</text>
+<text x="32" y="75" font-size="17" fill="#b9cbe1">One 256 × 256 projection · mean tensor payload across three seeds · excludes the file header</text>
+<rect x="32" y="96" width="14" height="14" fill="#5de2c5"/>
+<text x="54" y="109" font-size="16">Packed codes</text>
+<rect x="226" y="96" width="14" height="14" fill="#ffc277"/>
+<text x="248" y="109" font-size="16">Scales, codebooks and other stored fields</text>
+<path d="M220 137 V411" stroke="#35475d"/>
+<text x="220" y="440" font-size="16" text-anchor="middle" fill="#b9cbe1">0</text>
+<path d="M370 137 V411" stroke="#35475d"/>
+<text x="370" y="440" font-size="16" text-anchor="middle" fill="#b9cbe1">1</text>
+<path d="M520 137 V411" stroke="#35475d"/>
+<text x="520" y="440" font-size="16" text-anchor="middle" fill="#b9cbe1">2</text>
+<path d="M670 137 V411" stroke="#35475d"/>
+<text x="670" y="440" font-size="16" text-anchor="middle" fill="#b9cbe1">3</text>
+<path d="M820 137 V411" stroke="#35475d"/>
+<text x="820" y="440" font-size="16" text-anchor="middle" fill="#b9cbe1">4</text>
+<text x="942" y="440" font-size="16" text-anchor="end" fill="#b9cbe1">bits / weight</text>
+<text x="32" y="165" font-size="18">RTN · 2 bit</text>
+<rect x="220" y="147" width="300.000" height="22" fill="#5de2c5"/>
+<rect x="520.000" y="147" width="18.750" height="22" fill="#ffc277"/>
+<text x="942" y="165" font-size="18" font-weight="600" text-anchor="end">2.125</text>
+<text x="32" y="211" font-size="18">AQLM</text>
+<rect x="220" y="193" width="300.000" height="22" fill="#5de2c5"/>
+<rect x="520.000" y="193" width="150.000" height="22" fill="#ffc277"/>
+<text x="942" y="211" font-size="18" font-weight="600" text-anchor="end">3.000</text>
+<text x="32" y="257" font-size="18">QuIP#</text>
+<rect x="220" y="239" width="300.000" height="22" fill="#5de2c5"/>
+<rect x="520.000" y="239" width="1.208" height="22" fill="#ffc277"/>
+<text x="942" y="257" font-size="18" font-weight="600" text-anchor="end">2.008</text>
+<text x="32" y="303" font-size="18">E8 · initial</text>
+<rect x="220" y="285" width="300.000" height="22" fill="#5de2c5"/>
+<rect x="520.000" y="285" width="1.208" height="22" fill="#ffc277"/>
+<text x="942" y="303" font-size="18" font-weight="600" text-anchor="end">2.008</text>
+<text x="32" y="349" font-size="18">E8 · after STE</text>
+<rect x="220" y="331" width="300.000" height="22" fill="#5de2c5"/>
+<rect x="520.000" y="331" width="292.224" height="22" fill="#ffc277"/>
+<text x="942" y="349" font-size="18" font-weight="600" text-anchor="end">3.948</text>
+<text x="32" y="395" font-size="18">RTN · 3 bit</text>
+<rect x="220" y="377" width="450.000" height="22" fill="#5de2c5"/>
+<rect x="670.000" y="377" width="18.750" height="22" fill="#ffc277"/>
+<text x="942" y="395" font-size="18" font-weight="600" text-anchor="end">3.125</text>
+</g>
+</svg>

@@ -7,6 +7,7 @@ from collections import Counter
 from contextlib import redirect_stdout
 
 from quantlab import exl2, gguf, llama
+from quantlab.records import rows
 
 
 def string(value):
@@ -131,5 +132,15 @@ class GGUFTest(unittest.TestCase):
         }
         self.assertEqual(totals["uniform3"], totals["mixed3"])
         self.assertEqual(totals["mixed3.5"], 114688 + 1024 + 8 + 16 + 2048)
+        guide = gguf.CASE.parents[1] / "toolkits" / "exl2.md"
+        lines = guide.read_text(encoding="utf-8").splitlines()
+        for record in rows(gguf.CASE / "exl2.csv"):
+            name = record["plan"]
+            bits = exl2.PLANS[name]
+            self.assertIn(
+                f"| {name} | {', '.join(map(str, bits))} | {sum(bits) / len(bits):.1f} | "
+                f"{totals[name]:,} | {int(record['file_B']):,} | {float(record['relative_error']):.4%} |",
+                lines,
+            )
         with redirect_stdout(io.StringIO()):
             exl2.replay()

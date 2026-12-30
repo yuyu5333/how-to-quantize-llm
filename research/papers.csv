@@ -4,6 +4,11 @@ Weight reconstruction,AWQ,2023,AWQ: Activation-aware Weight Quantization for LLM
 Weight reconstruction,SpQR,2023,SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression,https://arxiv.org/abs/2306.03078
 Weight reconstruction,AQLM,2024,Extreme Compression of Large Language Models via Additive Quantization,https://arxiv.org/abs/2401.06118
 Weight reconstruction,QuIP#,2024,QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks,https://arxiv.org/abs/2402.04396
+Extreme low-bit quantization,E8-QAT,2026,E8-QAT: Efficient 2-Bit Quantization-Aware Training with Implicit Lattice Codebooks,https://arxiv.org/abs/2610.27699
+Extreme low-bit quantization,QTEA,2026,QTEA: Ternary LLMs with Sparse Residual Salient Weight and By-Column Optimization,https://arxiv.org/abs/2609.00224
+Extreme low-bit quantization,BWLA,2026,BWLA: Breaking the Barrier of W1AX Post-Training Quantization for LLMs,https://arxiv.org/abs/2605.00422
+Extreme low-bit quantization,NanoQuant,2026,NanoQuant: Efficient Sub-1-Bit Quantization of Large Language Models,https://arxiv.org/abs/2602.06694
+Extreme low-bit quantization,ShamAN-Q,2026,ShamAN-Q: Shampoo Augmented NanoQuant for Sub-1-bit LLM Weights,https://arxiv.org/abs/2609.38521
 Activations and outliers,LLM.int8(),2022,LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale,https://arxiv.org/abs/2208.07339
 Activations and outliers,ZeroQuant,2022,ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers,https://arxiv.org/abs/2206.01861
 Activations and outliers,SmoothQuant,2022,SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models,https://arxiv.org/abs/2211.10438

@@ -23,3 +23,10 @@ synthetic:
 .PHONY: cases
 cases:
 	$(PYTHON) -m quantlab.cases all --check
+
+.PHONY: lowbit
+lowbit:
+	$(PYTHON) -m quantlab.gguf
+	$(PYTHON) -m quantlab.gguf --timing
+	$(PYTHON) -m quantlab.exl2
+	$(PYTHON) -m quantlab.extreme --check

@@ -9,6 +9,8 @@ Choose a problem, then compare two methods under the same constraints. Each entr
 | What you observe | Where to start | Try it here |
 | --- | --- | --- |
 | Four-bit weights fit, but layer outputs drift | [Weight reconstruction](README.md#weight-reconstruction) | [Kimi conversion paths](../cases/kimi-k2.5/README.md) |
+| A file exceeds its nominal bit budget | [GGUF type selection](../toolkits/llama-cpp.md) | [Check the Q4_K_M ledger](../cases/gguf/README.md) |
+| Two-bit indices leave little space for side data | [Extreme low-bit quantization](README.md#extreme-low-bit-quantization) | [Pack and reload 54 projections](../cases/extreme/README.md) |
 | One input channel sets the scale for the whole row | [Activations and outliers](README.md#activations-and-outliers) | [Activation scaling](../lessons/03-activations.md) |
 | Two four-bit formats have different storage costs | [FP4 and FP8 formats](README.md#fp4-and-fp8-formats) | [DeepSeek mixed tiles](../cases/deepseek-v4-flash/README.md) |
 | Some experts receive almost no calibration tokens | [Mixture of experts](README.md#mixture-of-experts) | [GLM inventory](../cases/glm-5.1/README.md) |
@@ -31,6 +33,20 @@ Start with round-to-nearest (RTN). Choose a scale from the weights in each group
 | [QuIP#](https://arxiv.org/abs/2402.04396) · 2024 | Combines Hadamard-based mixing with lattice vector quantization | Check transform overhead, vector decoding and whether the deployment path supports both. |
 
 **First comparison.** Run RTN, AWQ and GPTQ from the same floating-point source. Use the same eligible modules and hold out a second set of inputs. Log both weight error and output error. A small weight perturbation on an active channel can dominate a projection. [Work through AWQ and GPTQ](../lessons/06-awq-gptq.md).
+
+## Extreme low-bit quantization
+
+The [layer experiments](../cases/extreme/README.md#run-one-method) cover GPTQ, AWQ, AQLM and QuIP# from the preceding section, BitNet b1.58 from [training and distillation](README.md#training-and-distillation), and the five papers below. Each experiment implements a specified part of the method. The results are synthetic. Use the original papers for model-level claims.
+
+| Paper | What to count | Experiment |
+| --- | --- | --- |
+| [E8-QAT](https://arxiv.org/abs/2610.27699) · 2026 | Core indices and exception positions plus coordinates | [Measure the escaped vectors](../cases/extreme/methods.md#e8-projection-and-exceptions) |
+| [QTEA](https://arxiv.org/abs/2609.00224) · 2026 | Ternary codes, parameters, selected columns, local indices and FP8 values | [Add sparse corrections to a fixed base](../cases/extreme/methods.md#sparse-ternary-correction) |
+| [BWLA](https://arxiv.org/abs/2605.00422) · 2026 | Sign bits, rotations, row parameters and residual factors | [Change the activation precision separately](../cases/extreme/methods.md#binary-weights-and-activations) |
+| [NanoQuant](https://arxiv.org/abs/2602.06694) · 2026 | Binary factor sizes and per-channel scales | [Divide by the original parameter count](../cases/extreme/methods.md#less-than-one-bit-per-original-weight) |
+| [ShamAN-Q](https://arxiv.org/abs/2609.38521) · 2026 | The same factor budget with dense curvature during fitting | [Compare at fixed rank](../cases/extreme/methods.md#less-than-one-bit-per-original-weight) |
+
+**First comparison.** Check RTN3 and GPTQ3 on the same seeds. [Read the calibration and held-out errors](../cases/extreme/README.md#read-the-results) before looking at lower bit widths. Then examine which extra tensors make two nominally two-bit representations occupy different file sizes.
 
 ## Activations and outliers
 

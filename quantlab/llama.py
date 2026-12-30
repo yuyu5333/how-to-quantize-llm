@@ -1,7 +1,6 @@
 """Build and reload the GGUF case with the pinned llama.cpp CLI and gguf-py."""
 
 import argparse
-import csv
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,8 @@ import re
 import struct
 import subprocess
 
-from .gguf import CASE, TYPES, Reader, decode_q4k, replay, rows, trace
+from .gguf import CASE, TYPES, Reader, decode_q4k, replay, timings, trace
+from .records import rows, write_rows
 
 # Use --pure to isolate a type. A bare Q4_K on the CLI aliases Q4_K_M.
 PURE = (
@@ -162,11 +162,39 @@ def audit(path, sample=False):
     return layout
 
 
-def write_rows(path, records):
-    with path.open("w", encoding="utf-8", newline="") as f:
-        out = csv.DictWriter(f, fieldnames=list(records[0]), lineterminator="\n")
-        out.writeheader()
-        out.writerows(records)
+def verify_imatrix(folder):
+    """Require one complete, nonempty statistic per input channel of each projection."""
+    import gguf
+    import numpy as np
+
+    source = gguf.GGUFReader(folder / "F16.gguf")
+    matrix = gguf.GGUFReader(folder / "importance.gguf")
+    expected = {
+        t.name: int(t.shape[0])
+        for t in source.tensors
+        if len(t.shape) == 2 and t.name != "token_embd.weight"
+    }
+    fields = {t.name: t.data for t in matrix.tensors}
+    if (
+        matrix.fields["imatrix.chunk_count"].contents() != CHUNKS
+        or matrix.fields["imatrix.chunk_size"].contents() != CONTEXT
+        or len(expected) != 7 * LAYERS + 1
+        or set(fields)
+        != {name + suffix for name in expected for suffix in (".counts", ".in_sum2")}
+    ):
+        raise ValueError("unexpected importance matrix coverage")
+    for name, width in expected.items():
+        stats = fields[name + ".in_sum2"]
+        if (
+            fields[name + ".counts"].tolist() != [CHUNKS * CONTEXT]
+            or stats.shape != (width,)
+            or not np.isfinite(stats).all()
+            or (stats <= 0).any()
+        ):
+            raise ValueError(f"incomplete importance statistics for {name}")
+    print(
+        f"Verified {len(expected)} projections, {CHUNKS * CONTEXT} calibration tokens each."
+    )
 
 
 def generate(folder, tools):
@@ -193,6 +221,7 @@ def generate(folder, tools):
         ],
         "imatrix.log",
     )
+    verify_imatrix(folder)
     base = ["--kl-divergence-base", "base.logits"]
     run(
         folder,
@@ -347,13 +376,9 @@ def benchmark(folder, tools):
                     **{f"ns_{i + 1}": ns for i, ns in enumerate(row["samples_ns"])},
                 )
             )
-        print(
-            p,
-            "pp128 / tg64 tokens per second",
-            *(r["avg_ts"] for r in tests),
-            flush=True,
-        )
     write_rows(folder / "timing.csv", result)
+    for preset, task, mid, *_ in timings(folder / "timing.csv"):
+        print(f"{preset:<18} {task:5} median {mid:.1f} tokens/s")
 
 
 def main():

@@ -6,7 +6,7 @@
 
 This guide follows the same question from a single dot product to a packed checkpoint. Each lesson gives you a number to predict, a small experiment to run or a real export to inspect.
 
-[Run the first experiment](#run-your-first-experiment) · [Methods and research](research/README.md) · [Choose a toolkit](README.md#choose-a-quantization-toolkit) · [Inspect public configurations](models/README.md) · [Compare FP4 and FP8 formats](#compare-quantization-formats) · [Check the 27B package arithmetic](cases/qwen-27b/README.md)
+[Run the first experiment](#run-your-first-experiment) · [Compare formats](#compare-quantization-formats) · [GGUF and EXL2](#local-inference-with-gguf-and-exl2) · [Extreme low-bit experiments](#extreme-low-bit-quantization) · [Methods and research](research/README.md) · [Choose a toolkit](#choose-a-quantization-toolkit) · [Public configurations](models/README.md) · [27B package arithmetic](cases/qwen-27b/README.md)
 
 ![Qwen3.8-27B full package size in GiB and top-1 agreement with BF16 for BF16, FP8 and AWQ NVFP4](cases/qwen-27b/comparison.svg)
 
@@ -115,13 +115,40 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.01
 
 [Storage calculator](quantlab/storage.py) · [Floating-point lab](quantlab/formats.py) · [Integer lab](lessons/02-grouping.md)
 
+## Local inference with GGUF and EXL2
+
+**Why does a Q4_K_M file cost 4.94 bits per weight?** A Q4_K block costs 4.5. Our stock llama.cpp export contains 25 Q4_K tensors, five Q6_K tensors and nine F32 norms. Together they cost 4.8967 bits per stored value. With the directory and alignment the file costs 4.9396. [Account for every byte](cases/gguf/README.md).
+
+```bash
+# Offline. Decode a Q4_K block and recompute tensor and file sizes for 19 GGUF files.
+python3 -m quantlab.gguf
+# Reduce seven recorded CUDA timings per workload and file.
+python3 -m quantlab.gguf --timing
+# Check four EXL2 bit allocations on a separate 512 × 512 layer.
+python3 -m quantlab.exl2
+```
+
+To generate new measurements, [build the pinned llama.cpp tools](toolkits/llama-cpp.md) or [run the EXL2 CUDA packer](toolkits/exl2.md). The GGUF lab uses a synthetic untrained model. The EXL2 lab measures one matrix. Their error metrics answer different questions.
+
+## Extreme low-bit quantization
+
+**Can a two-bit representation exceed a three-bit budget?** Compare packed indices, learned codebooks, scales and sparse exceptions in [ten layer-level experiments](cases/extreme/README.md). Follow the same 256 × 256 matrix from GPTQ and AWQ through vector codebooks, ternary training, binary weights and sub-bit factors.
+
+```bash
+# Standard library. Check the saved byte ledger, three-seed table and chart.
+python3 -m quantlab.extreme --check
+```
+
+[Fit, pack and reload all 54 synthetic projections](cases/extreme/README.md#repeat-the-entire-comparison) with the [optional dependencies](requirements-extreme.txt). The [implementation notes](cases/extreme/methods.md) identify the mechanism tested and the parts of each paper outside the experiment. Layer errors cannot establish the accuracy of a trained LLM.
+
 ## Quantization methods and research
 
-The [research guide](research/README.md) groups **34 papers and technical reports** by the question they help answer. Use the [searchable CSV catalog](research/papers.csv) to look up a method, first submission year or paper title.
+The [research guide](research/README.md) groups **39 papers and technical reports** by the question they help answer. Use the [searchable CSV catalog](research/papers.csv) to look up a method, first submission year or paper title.
 
 | Question | Reading path |
 | --- | --- |
 | Which weights need more precision? | [RTN, GPTQ, AWQ, SpQR and codebooks](research/README.md#weight-reconstruction) |
+| How can a model use less than one bit per original weight? | [Extreme low-bit quantization](research/README.md#extreme-low-bit-quantization) |
 | How can we handle outliers? | [Mixed precision, smoothing and rotations](research/README.md#activations-and-outliers) |
 | What changes when the scale format changes? | [FP4, FP8 and block scaling](research/README.md#fp4-and-fp8-formats) |
 | What if a few experts see most tokens? | [MoE calibration and allocation](research/README.md#mixture-of-experts) |
@@ -135,8 +162,10 @@ The [research guide](research/README.md) groups **34 papers and technical report
 | --- | --- | --- |
 | [LLM Compressor](toolkits/llm-compressor.md) · [Upstream](https://github.com/vllm-project/llm-compressor) | Apply a recipe to a Transformers model or use data-free conversion on Safetensors shards for deployment with vLLM | Which logical matrices the recipe selects, especially inside stacked experts |
 | [NVIDIA Model Optimizer](toolkits/modelopt.md) · [Upstream](https://github.com/NVIDIA/Model-Optimizer) | Inspect PyTorch quantizers, control calibration or export a quantized Hugging Face checkpoint | Whether the stored codes and scales reproduce the simulated outputs after reload |
+| [llama.cpp](toolkits/llama-cpp.md) · [Upstream](https://github.com/ggml-org/llama.cpp) | Convert, inspect, reload and benchmark a GGUF | Whether the actual tensor types match your intended coverage |
+| [ExLlamaV2](toolkits/exl2.md) · [Upstream](https://github.com/turboderp-org/exllamav2) | Allocate different bit widths across EXL2 groups | What the scales, group descriptors and inverse permutation cost |
 
-Both guides include an offline exercise. The four synthetic case studies use this repository's reference code. They do not benchmark either toolkit or certify support for a particular model, runtime or GPU.
+Each guide includes an offline exercise. Only the dedicated GGUF and EXL2 labs run their respective native tools. The four synthetic model-family cases above use the course reference code.
 
 ## Before converting a checkpoint
 
@@ -183,7 +212,7 @@ Look for symmetric INT4 weights, groups of 32 and six exclusion rules. The excer
 
 ## Reproduce and verify
 
-The `make` shortcuts require Make. For the test suite you can also run `python3 -m unittest discover -s tests -v`. A standard-library environment skips the three optional checkpoint tests.
+The `make` shortcuts require Make. For the test suite you can also run `python3 -m unittest discover -s tests -v`. A standard-library environment skips the optional checkpoint and projection tests.
 
 | Command | Purpose |
 | --- | --- |
@@ -192,6 +221,7 @@ The `make` shortcuts require Make. For the test suite you can also run `python3 
 | `make formats` | Compare reconstruction RMSE and bytes for five floating-point layouts |
 | `make synthetic` | Reproduce both short exercises |
 | `make cases` | Verify the four public-configuration experiments offline |
+| `make lowbit` | Replay GGUF, EXL2 and extreme low-bit records offline |
 | `make report` | Recompute the archived Qwen metrics from grouped measurements |
 | `python3 -m quantlab.report --plot` | Regenerate the chart |
 | `make test` | Run the unit tests. The [checkpoint lab](lessons/12-checkpoint.md) adds optional dependencies. |

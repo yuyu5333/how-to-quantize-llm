@@ -1,13 +1,14 @@
 """Audit little-endian GGUF v3 on disk. No tensor payloads are needed for sizes."""
 
 import argparse
-import csv
 import json
 import math
 import statistics
 import struct
 from dataclasses import dataclass
 from pathlib import Path
+
+from .records import rows
 
 CASE = Path(__file__).resolve().parents[1] / "cases" / "gguf"
 
@@ -201,11 +202,6 @@ def decode_q4k(block):
             code = (packed >> (4 * (group % 2))) & 15
             values.append(d * scale * code - dmin * minimum)
     return values
-
-
-def rows(path):
-    with path.open(encoding="utf-8", newline="") as stream:
-        return list(csv.DictReader(stream))
 
 
 def replay(folder=CASE):

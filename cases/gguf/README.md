@@ -86,7 +86,7 @@ Read across **Q4_0 and Q4_K**. Both have 4.5 block bpw and take exactly 1,835,13
 
 ## Does a smaller file decode faster?
 
-One RTX 5880 Ada, llama.cpp b7999, CUDA 12.4, all five offloadable layers on device, one host thread. The two tasks are separate. Here are median tokens/s from seven timed repetitions. The [raw nanosecond samples](timing.csv) include all 19 files.
+We used one RTX 5880 Ada, llama.cpp b7999, CUDA 12.4, all five offloadable layers on device and one host thread. Both tasks used a 256-token context, F16 keys and values, and disabled flash attention. The effective batch and microbatch limits were 128 tokens for the prompt test and 64 for the generation test. Generation decodes one token at a time. Each column shows median tokens/s from seven timed repetitions. The [raw nanosecond samples](timing.csv) include all 19 files.
 
 | Controlled run | File bytes | Prompt, 128 tokens | Generation, 64 tokens |
 | --- | ---: | ---: | ---: |
