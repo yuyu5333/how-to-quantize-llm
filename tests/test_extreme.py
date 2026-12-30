@@ -10,7 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from quantlab.extreme import CASE, EXPERIMENTS, SEEDS, WIDTH, pack_trits, unpack_trits
-from quantlab.extreme.report import chart, compare, read_results, table
+from quantlab.extreme.report import chart, compare, escape_budget, read_results, table
 
 try:
     import ml_dtypes
@@ -63,6 +63,25 @@ class SavedRuns(unittest.TestCase):
             if p == "bf16":
                 self.assertEqual(float(row["output_error"]), 0)
 
+    def test_e8_budget_boundary_and_paired_errors(self):
+        data = read_results(CASE, EXPERIMENTS, SEEDS)
+        report = escape_budget(data, [457, 458])
+        self.assertIn("25,600 B", report)
+        self.assertRegex(report, r"457\s+25,590 B\s+-10 B")
+        self.assertRegex(report, r"458\s+25,610 B\s+\+10 B")
+        self.assertIn("seed 11 = 781, seed 23 = 808, seed 37 = 795", report)
+        for n in (-1, 8193):
+            with self.assertRaises(ValueError):
+                escape_budget(data, [n])
+        for seed in SEEDS:
+            pair = {r["method"]: r for r in data if int(r["seed"]) == seed}
+            a, b = pair["rtn3"], pair["gptq3"]
+            self.assertEqual(a["file_B"], b["file_B"])
+            self.assertLess(
+                float(b["calibration_error"]), float(a["calibration_error"])
+            )
+            self.assertGreater(float(b["output_error"]), float(a["output_error"]))
+
     def test_reject_corrupt_or_incomplete_ledgers(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d)
@@ -80,7 +99,7 @@ class SavedRuns(unittest.TestCase):
 
 
 @unittest.skipIf(
-    np is None, "install requirements-checkpoint.txt for the projection experiments"
+    np is None, "install requirements-extreme.txt for the projection experiments"
 )
 class ProjectionLab(unittest.TestCase):
     def test_pack_widths_and_padding(self):

@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 
 from . import CASE, EXPERIMENTS, SEEDS, WIDTH, pack_trits, unpack_trits
-from .report import chart, compare, read_results, table
+from .report import chart, compare, escape_budget, read_results, table
 
 
 def packing_demo():
@@ -23,7 +23,15 @@ def packing_demo():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument(
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--escapes",
+        type=int,
+        nargs="+",
+        metavar="COUNT",
+        help="vary hypothetical E8 exception counts and compare tensor bytes with RTN3",
+    )
+    mode.add_argument(
         "--run",
         choices=["all", *EXPERIMENTS],
         help="fit and export with the optional dependencies",
@@ -42,6 +50,16 @@ def main():
     args = ap.parse_args()
     if args.run is None and (args.seed is not None or args.out):
         ap.error("--out and --seed require --run")
+    if args.escapes:
+        if args.check:
+            ap.error(
+                "run --check separately from the hypothetical --escapes calculation"
+            )
+        try:
+            print(escape_budget(read_results(CASE, EXPERIMENTS, SEEDS), args.escapes))
+        except ValueError as exc:
+            ap.error(str(exc))
+        return
     if args.seed is not None and (
         args.seed < 0 or (args.check and args.seed not in SEEDS)
     ):

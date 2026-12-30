@@ -7,6 +7,38 @@ from ..records import rows
 from . import CASE, EXPERIMENTS, SEEDS, WIDTH
 
 ERRORS = ("weight_error", "calibration_error", "output_error", "a8_error", "a6_error")
+ESCAPE_BYTES = 4 + 8 * 2  # uint32 group index and eight int16 coordinates
+
+
+def escape_budget(records, counts):
+    """Vary only the number of E8 overrides, keeping the stored layout fixed."""
+
+    def payload(method):
+        sizes = {int(r["payload_B"]) for r in records if r["method"] == method}
+        if len(sizes) != 1:
+            raise ValueError(f"expected a single payload size for {method}")
+        return sizes.pop()
+
+    base, limit = payload("e8-initial"), payload("rtn3")
+    lines = [
+        f"Tensor bytes only. RTN3 = {limit:,} B. E8 = {base:,} B + {ESCAPE_BYTES} B per exception.",
+        "Hypothetical exceptions    E8 payload    E8 minus RTN3",
+    ]
+    groups = WIDTH**2 // 8
+    for n in counts:
+        if not 0 <= n <= groups:
+            raise ValueError(f"expected 0 to {groups} exceptions")
+        size = base + n * ESCAPE_BYTES
+        lines.append(f"{n:>23,}  {size:>11,} B  {size - limit:>+12,} B")
+    lines.append(
+        "Recorded exceptions after STE: "
+        + ", ".join(
+            f"seed {r['seed']} = {r['escapes']}"
+            for r in records
+            if r["method"] == "e8-ste"
+        )
+    )
+    return "\n".join(lines)
 
 
 def read_results(folder, methods, seeds):
@@ -30,9 +62,12 @@ def read_results(folder, methods, seeds):
             or int(r["file_B"]) <= payload
         ):
             raise ValueError(f"bad byte count for {r['method']}")
-        if (
-            r["escapes"]
-            and int(r["escapes"]) * 20 != fields["coordinates"] + fields["positions"]
+        if r["method"].startswith("e8-") != bool(r["escapes"]):
+            raise ValueError("missing or unexpected escape count")
+        if r["escapes"] and (
+            not 0 <= int(r["escapes"]) <= WIDTH**2 // 8
+            or int(r["escapes"]) * ESCAPE_BYTES
+            != fields["coordinates"] + fields["positions"]
         ):
             raise ValueError("inconsistent escape storage")
         if any(not 0 <= float(r[k]) < math.inf for k in ERRORS):

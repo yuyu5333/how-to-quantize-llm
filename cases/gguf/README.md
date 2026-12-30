@@ -33,7 +33,7 @@ Both bpw columns use all 2,885,888 stored scalar values, including norms. Tensor
 
 The [saved Q4_K block](q4k.json) comes from the first query matrix in the uniform run. Each super-block contains two FP16 multipliers, twelve bytes encoding eight pairs of six-bit scale and minimum indices, and 128 bytes of codes. These are eight groups of 32 weights.
 
-For a pair of groups the first group takes the low nibbles of 32 bytes and the next takes the high nibbles. The first payload byte is `0xba`. It supplies **10** for weight 0 and **11** for weight 32. The two codes use different groups. For weight 0 the decoder finds
+The first code byte is `0xba`. Its low nibble gives **10** for weight 0. Where does the high nibble **11** go, weight 1 or weight 32? Start with the low nibble.
 
 ```text
 d = 0.0002008676528930664     dmin = 0.0014677047729492188
@@ -41,7 +41,13 @@ scale index = 61              minimum index = 63
 w[0] = d × 61 × 10 − dmin × 63 = 0.030063867568969727
 ```
 
-The replay checks all 256 values against the upstream decoder. This is an example of decoding. The encoder must separately decide which levels, scales and minima to use.
+Each pair of groups shares 32 bytes. The first group uses all 32 low nibbles. The next uses the high nibbles. So the high nibble belongs to **weight 32** and needs the second group's parameters. Reusing the first scale and minimum gives the wrong value even though the byte count is correct.
+
+```text
+w[32] = d × 58 × 11 − dmin × 61 = 0.03862357139587402
+```
+
+The replay prints both weights and checks all 256 values against the upstream decoder. The encoder must separately decide which levels, scales and minima to use.
 
 ## Compare the same 29 matrices
 
@@ -72,6 +78,13 @@ Read across **Q4_0 and Q4_K**. Both have 4.5 block bpw and take exactly 1,835,13
 
 ## Change one policy at a time
 
+```bash
+# List only the tensors whose storage type changes. Do all of them get wider?
+python3 -m quantlab.gguf --compare Q4_K_S Q4_K_M --tensors
+# If no types change, can calibration still affect file bytes or KL?
+python3 -m quantlab.gguf --compare Q4_K_M-no-imatrix Q4_K_M
+```
+
 | Preset | Embedding | Imatrix supplied | Tensor bpw | File bpw | Mean KL (nats) |
 | --- | --- | --- | ---: | ---: | ---: |
 | Q4_K_S | F16 | Yes | 5.2288 | 5.2717 | 0.013921 |
@@ -80,7 +93,7 @@ Read across **Q4_0 and Q4_K**. Both have 4.5 block bpw and take exactly 1,835,13
 | Q4_K_M stock | Q4_K | Yes | 4.8967 | 4.9396 | 0.020293 |
 | IQ1_S stock | Q2_K | Yes | 1.9558 | 1.9988 | 0.436833 |
 
-- **S versus M.** Follow the four value projections and four down projections in the [type map](tensors.csv). S has four Q5_K and one Q6_K tensor. M has five Q6_K tensors. Both have 24 Q4_K tensors in the controlled run. On these synthetic inputs, spending more bytes did not lower mean KL.
+- **S versus M.** Six tensors change in the [type map](tensors.csv). In blocks 0 and 1 each value projection shrinks by 8,192 bytes. In blocks 2 and 3 each value projection grows by 8,704 bytes and each down projection grows by 33,792. The net change is `2 × (−8,192 + 8,704 + 33,792) = 68,608` extra bytes. Mean KL also rose on these synthetic inputs.
 - **With versus without calibration.** The two controlled M rows have identical types and payload sizes. Supplying the imatrix changed the codes and added 224 file bytes of metadata and alignment. It did not embed the entire calibration file. Each encoder decides how to use importance weights.
 - **Stock versus controlled.** Allowing M to change the embedding saves 188,416 bytes here. Stock IQ1_S also mixes IQ2_XXS, Q2_K and Q5_K into the model. Its file cost cannot be predicted from its 50-byte block alone.
 
@@ -96,6 +109,13 @@ We used one RTX 5880 Ada, llama.cpp b7999, CUDA 12.4, all five offloadable layer
 | Q4_K | 1,835,136 | 172,220.8 | 5,553.2 |
 | IQ1_S | 824,448 | 167,701.3 | 5,208.5 |
 
-F16 had the highest median generation rate among these rows. Kernel launch costs, caching and decoding can matter for a model this small. The timings do not isolate those causes. No sampling, networking or end-to-end request latency is measured. Repeat on your intended model, machine and context before making a deployment choice.
+```bash
+# Compare size, output drift and both timing distributions for the same pair.
+python3 -m quantlab.gguf --compare Q4_0 Q4_K
+```
+
+At equal file size, Q4_K had lower KL and higher median prompt throughput, but lower median generation throughput. The seven generation measurements ranged from 4,865.5 to 5,687.7 tokens/s for Q4_0 and 4,759.0 to 5,569.5 for Q4_K. Those ranges overlap. The timing logs alone cannot establish a stable speed advantage or identify the kernel responsible.
+
+F16 had the highest median generation rate among these rows. No sampling, networking or end-to-end request latency is measured. Repeat on your intended model, machine and context before making a deployment choice.
 
 [Build and run the experiments](../../toolkits/llama-cpp.md) · [Try mixed-bit EXL2 on one projection](../../toolkits/exl2.md) · [Return to the course](../../README.md)

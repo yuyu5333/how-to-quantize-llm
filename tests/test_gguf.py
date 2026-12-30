@@ -85,8 +85,27 @@ class GGUFTest(unittest.TestCase):
         )
         self.assertEqual(layouts["Q4_0"].length, layouts["Q4_K"].length)
         self.assertEqual(layouts["IQ1_S-stock"].payload, 705536)
-        with redirect_stdout(io.StringIO()):
+        with redirect_stdout(io.StringIO()) as block:
             gguf.trace()
+        self.assertIn(
+            "scale=58 min=61 q=11 -> w[32]=0.03862357139587402", block.getvalue()
+        )
+
+    def test_paired_evidence_and_tensor_changes(self):
+        report = gguf.compare("Q4_0", "Q4_K")
+        self.assertEqual(report.count("file=1,835,136 B"), 2)
+        self.assertIn("29 tensor type changes, payload +0 B, file +0 B", report)
+        self.assertIn("KL=0.018326", report)
+        self.assertIn("5,553.2 [4,759.0, 5,569.5]", report)
+        policy = gguf.compare("Q4_K_S", "Q4_K_M", tensors=True)
+        self.assertIn("6 tensor type changes, payload +68,608 B", policy)
+        self.assertEqual(policy.count(" -> "), 6)
+        self.assertIn("blk.2.ffn_down.weight  Q4_K -> Q6_K  +33,792 B", policy)
+        calibration = gguf.compare("Q4_K_M-no-imatrix", "Q4_K_M")
+        self.assertIn("0 tensor type changes, payload +0 B, file +224 B", calibration)
+        self.assertIn("embedding type", gguf.compare("Q4_K_M", "Q4_K_M-stock"))
+        with self.assertRaises(ValueError):
+            gguf.compare("not-a-preset", "F16")
 
     def test_all_cuda_samples(self):
         stats = list(gguf.timings(gguf.CASE / "timing.csv"))

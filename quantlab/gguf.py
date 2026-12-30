@@ -254,6 +254,9 @@ def trace(folder=CASE):
     d, dmin = struct.unpack_from("<ee", raw)
     print(f"{sample['tensor']}, first 256 values, d={d}, dmin={dmin}")
     print(f"scale={raw[4] & 63} min={raw[8] & 63} q={raw[16] & 15} -> w[0]={values[0]}")
+    print(
+        f"scale={raw[5] & 63} min={raw[9] & 63} q={raw[16] >> 4} -> w[32]={values[32]}"
+    )
 
 
 def timings(csv_file):
@@ -276,9 +279,49 @@ def timings(csv_file):
         )
 
 
+def compare(first, second, *, tensors=False):
+    """Use the same two saved runs for storage, CPU drift and separate CUDA tasks."""
+    runs = {p: (layout, kl) for p, layout, kl in replay()}
+    rates = {
+        (p, task): (mid, lo, hi)
+        for p, task, mid, lo, hi in timings(CASE / "timing.csv")
+    }
+    lines = ["Recorded runs. CPU mean KL in nats. CUDA median [min, max] in tokens/s."]
+    for p in (first, second):
+        if p not in runs:
+            raise ValueError(f"unknown preset {p}, choose from {', '.join(runs)}")
+        layout, kl = runs[p]
+        lines.append(
+            f"{p}  payload={layout.payload:,} B  file={layout.length:,} B  KL={kl}"
+        )
+        for task in ("pp128", "tg64"):
+            mid, lo, hi = rates[p, task]
+            lines.append(f"  {task}  {mid:,.1f} [{lo:,.1f}, {hi:,.1f}]")
+    a, b = runs[first][0], runs[second][0]
+    changed = [(x, y) for x, y in zip(a.tensors, b.tensors) if x.kind != y.kind]
+    lines.append(
+        f"Second minus first: {len(changed)} tensor type changes, "
+        f"payload {b.payload - a.payload:+,} B, file {b.length - a.length:+,} B."
+    )
+    if any(x.name == "token_embd.weight" for x, _ in changed):
+        lines.append(
+            "The embedding type also changes. This comparison includes its cost."
+        )
+    if tensors:
+        for x, y in changed:
+            lines.append(f"  {x.name}  {x.kind} -> {y.kind}  {y.size - x.size:+,} B")
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     choice = ap.add_mutually_exclusive_group()
+    choice.add_argument(
+        "--compare",
+        nargs=2,
+        metavar=("FIRST", "SECOND"),
+        help="compare two saved presets by size, KL and timing",
+    )
     choice.add_argument(
         "--file",
         type=Path,
@@ -292,10 +335,20 @@ def main():
         help="summarize seven repetitions per task, optionally from a new CSV",
     )
     ap.add_argument(
-        "--tensors", action="store_true", help="include tensor names, shapes and types"
+        "--tensors",
+        action="store_true",
+        help="show tensor details or list type changes with --compare",
     )
     args = ap.parse_args()
+    if args.compare:
+        try:
+            print(compare(*args.compare, tensors=args.tensors))
+        except ValueError as exc:
+            ap.error(str(exc))
+        return
     if args.timing:
+        if args.tensors:
+            ap.error("--tensors needs a layout, not a timing report")
         print("preset  task   median [min, max] tokens/s")
         for preset, task, mid, low, high in timings(args.timing):
             print(f"{preset:<18} {task:5} {mid:.1f} [{low:.1f}, {high:.1f}]")

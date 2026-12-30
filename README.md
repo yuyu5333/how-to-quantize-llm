@@ -120,7 +120,9 @@ python3 -m quantlab.formats --format mxfp4 --peak 12.01
 **Why does a Q4_K_M file cost 4.94 bits per weight?** A Q4_K block costs 4.5. Our stock llama.cpp export contains 25 Q4_K tensors, five Q6_K tensors and nine F32 norms. Together they cost 4.8967 bits per stored value. With the directory and alignment the file costs 4.9396. [Account for every byte](cases/gguf/README.md).
 
 ```bash
-# Offline. Decode a Q4_K block and recompute tensor and file sizes for 19 GGUF files.
+# Both files occupy 1,835,136 bytes. Does lower KL also mean faster generation?
+python3 -m quantlab.gguf --compare Q4_0 Q4_K
+# Decode a Q4_K block and recompute tensor and file sizes for 19 GGUF files.
 python3 -m quantlab.gguf
 # Reduce seven recorded CUDA timings per workload and file.
 python3 -m quantlab.gguf --timing
@@ -128,16 +130,22 @@ python3 -m quantlab.gguf --timing
 python3 -m quantlab.exl2
 ```
 
-To generate new measurements, [build the pinned llama.cpp tools](toolkits/llama-cpp.md) or [run the EXL2 CUDA packer](toolkits/exl2.md). The GGUF lab uses a synthetic untrained model. The EXL2 lab measures one matrix. Their error metrics answer different questions.
+Compare `pp128` (prompt processing) with `tg64` (generation). Which median changes direction? [Check the range of the seven trials](cases/gguf/README.md#does-a-smaller-file-decode-faster) before drawing a conclusion.
+
+These commands replay saved results offline. To generate new measurements, [build the pinned llama.cpp tools](toolkits/llama-cpp.md) or [run the EXL2 CUDA packer](toolkits/exl2.md). The GGUF lab uses a synthetic untrained model. The EXL2 lab measures one matrix. Their error metrics answer different questions.
 
 ## Extreme low-bit quantization
 
 **Can a two-bit representation exceed a three-bit budget?** Compare packed indices, learned codebooks, scales and sparse exceptions in [ten layer-level experiments](cases/extreme/README.md). Follow the same 256 × 256 matrix from GPTQ and AWQ through vector codebooks, ternary training, binary weights and sub-bit factors.
 
 ```bash
-# Standard library. Check the saved byte ledger, three-seed table and chart.
+# Predict which count of E8 exceptions exceeds the three-bit payload.
+python3 -m quantlab.extreme --escapes 457 458
+# Check the saved byte ledger, three-seed table and chart.
 python3 -m quantlab.extreme --check
 ```
+
+Find the two 25,744-byte files, `rtn3` and `gptq3`. Which fits the calibration inputs better? Does it still win on held-out inputs? Check each seed in the [raw results](cases/extreme/metrics.csv).
 
 [Fit, pack and reload all 54 synthetic projections](cases/extreme/README.md#repeat-the-entire-comparison) with the [optional dependencies](requirements-extreme.txt). The [implementation notes](cases/extreme/methods.md) identify the mechanism tested and the parts of each paper outside the experiment. Layer errors cannot establish the accuracy of a trained LLM.
 

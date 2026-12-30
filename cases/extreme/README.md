@@ -1,6 +1,13 @@
 # Can two-bit codes take more space than three-bit weights?
 
-Yes. Start with 65,536 weights. Two bits per weight gives 16,384 bytes. Add 66 bytes for signs and a scale. Each group of eight weights outside the E8 core needs a 20-byte record. Just **458 exceptions** raise the payload to 25,610 bytes, past the 25,600-byte three-bit reference. The first run produced 781.
+Start with 65,536 weights. Two bits per weight gives 16,384 bytes. Add 66 bytes for signs and a scale. Each group of eight weights outside the [E8 core](methods.md#e8-projection-and-exceptions) needs a 20-byte record. How many of these exceptions fit in the 25,600-byte three-bit budget?
+
+```bash
+# Standard library. Change the count and keep every other field fixed.
+python3 -m quantlab.extreme --escapes 457 458
+```
+
+The payload is `16,450 + 20 × n` bytes. At 457 exceptions it is **25,590 B**, ten bytes under budget. At 458 it is **25,610 B**, ten over. Both counts are hypothetical. The three runs after training produced **781, 808 and 795** exceptions. Compare payload with payload here. The 25,744-byte RTN3 file also includes a header.
 
 ![Two-bit indices, codebook and scale bytes, and the cost of sparse E8 records compared with three-bit rounding](storage.svg)
 
@@ -100,7 +107,7 @@ Each row uses the same **256 × 256** teacher and input streams within a seed. C
 
 ## Four comparisons to try
 
-1. **Same bytes, different split.** RTN3 and GPTQ3 occupy 25,744 file bytes each. GPTQ lowers calibration error from 23.549% to 19.128% here, while held-out error rises from 23.600% to 25.690%. A search on the calibration set can favor a poor generalization point.
+1. **Same bytes, different split.** RTN3 and GPTQ3 occupy 25,744 file bytes each. GPTQ lowers calibration error from 23.549% to 19.128% here, while held-out error rises from 23.600% to 25.690%. This reversal occurs in [all three seeds](metrics.csv). A better fit on calibration inputs can generalize poorly.
 2. **Same two-bit indices, different bills.** AQLM adds two 256 × 8 FP16 codebooks. QuIP# regenerates its fixed grid in the decoder. E8 after the straight-through updates stores 781, 808 and 795 exceptions. On this small layer the extra records outweigh the saving over RTN3. The updates also increased error. This is a failure case for this local schedule.
 3. **Same ternary base, extra corrections.** QTEA adds 1,072 payload bytes. Held-out error falls from 44.318% to 41.553%. Compare those two rows, then inspect the [bitmap and residual costs](methods.md#sparse-ternary-correction). The nominal ternary label leaves out both scales and corrections.
 4. **Same rank, different geometry.** NanoQuant and ShamAN-Q each store 5,120 payload bytes. Both discard substantial signal in this random dense matrix. The denser curvature estimate did worse here. One layer and three seeds cannot rank full-model methods.
