@@ -1,0 +1,41 @@
+{
+  "protocol": {
+    "activation": "bf16",
+    "attention": "sdpa",
+    "backend": "cuda",
+    "batch": 4,
+    "calibration_width": 256,
+    "calibration_windows": 32,
+    "context": 512,
+    "cuda_build": "12.4",
+    "driver": "580.95.05",
+    "gpu": "NVIDIA RTX 5880 Ada Generation",
+    "group": 128,
+    "model": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "reduced_bf16_reduction": false,
+    "schema": "quantlab.qwen3.quality.v1",
+    "special_tokens": false,
+    "targets": 196,
+    "test_tokens": 299078,
+    "tf32": false,
+    "torch": "2.6.0",
+    "transformers": "4.51.3",
+    "versions": [
+      "V0",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V8"
+    ],
+    "wikitext": "b08601e04326c79dfdd32d625aee71d232d685c3"
+  },
+  "sha256": {
+    "inputs.json": "93e0327acf397e823e8e98371759e1354caaafcc5bc7a348715915035166938a",
+    "reload.csv": "f261e64028db52a07480248b10b3fc246bea129d2c013f68332da7970e973494",
+    "storage.csv": "0ffba277ef1458f92b5eae710c38f9bfe22e51c3118f6819502cc1978c5f210b",
+    "windows.csv": "b30178b6b273193ad4d8ec2377e55ad2ef79f6c9f68871bbac789f66fdc37055"
+  }
+}
