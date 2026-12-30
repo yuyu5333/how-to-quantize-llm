@@ -251,3 +251,53 @@ class ArchiveReplay(unittest.TestCase):
         self.assertIn("23.06 ms", text)
         self.assertIn("619.1 MiB", text)
         self.assertIn("1,232.5 MiB", text)
+
+
+class DispatchTests(unittest.TestCase):
+    def test_every_fixed_step_has_equal_logits_and_a_partner(self):
+        from quantlab.qwen3 import dispatch as d
+
+        data = [
+            dict(
+                block=b,
+                position=s,
+                version=v,
+                context=c,
+                trial=i,
+                mode=mode,
+                wall_ns=2000,
+                logits="exact",
+            )
+            for b, s, v, c, i, mode in d.schedule()
+        ]
+        self.assertEqual(len(data), 576)
+        d.verify(data)
+        for changes in (
+            dict(logits="close"),
+            dict(mode="graph"),
+            dict(context=512),
+            dict(wall_ns=0),
+            dict(trial=8),
+        ):
+            with self.assertRaises(ValueError):
+                d.verify([dict(data[0], **changes), *data[1:]])
+        with self.assertRaises(ValueError):
+            d.verify(data[:-1])
+
+    def test_anonymous_kernel_classes_and_split_reduction(self):
+        from quantlab.qwen3.dispatch import classify
+
+        wide = "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>"
+        narrow = "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align8>"
+        self.assertEqual(classify([wide]), ("cutlass_128x2", 0))
+        self.assertEqual(
+            classify([narrow, "void cublasLt::splitKreduce_kernel<...>"]),
+            ("cutlass_64x1", 1),
+        )
+        self.assertEqual(
+            classify(["void at::native::tinygemm_m16n8k16_chunk_kernel<...>"]),
+            ("tinygemm", 0),
+        )
+        self.assertEqual(classify(["unrecognized trace"]), ("other", 0))
+        with self.assertRaises(ValueError):
+            classify([])

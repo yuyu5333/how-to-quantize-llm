@@ -1,0 +1,7 @@
+version,m,kernel,split_k,launches
+V6,15,cutlass_128x2,0,1
+V6,16,cutlass_128x2,0,1
+V6,17,cutlass_64x1,1,2
+V8,15,tinygemm,0,1
+V8,16,tinygemm,0,1
+V8,17,tinygemm,0,1

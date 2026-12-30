@@ -1,0 +1,73 @@
+{
+  "protocol": {
+    "backend": "CUDA",
+    "blocks": 6,
+    "calibration": {
+      "chunks": 6,
+      "context": 64,
+      "projections": 29,
+      "seed": 1302
+    },
+    "comparison": {
+      "device": "cpu",
+      "predictions": 186,
+      "reference": "F16",
+      "seed": 1303
+    },
+    "context": 256,
+    "depth": 0,
+    "effective_batch_limits": [
+      128,
+      64
+    ],
+    "effective_microbatch_limits": [
+      128,
+      64
+    ],
+    "flash_attention": false,
+    "generation_tokens": 64,
+    "gguf_sha256": {
+      "F16": "49558feec43cca8775d39db32cb7bc1af4bfe27dcc2d5340a203028ed5b05423",
+      "Q4_0": "15cdf864389c8b31b48e57834cb45f4f2ca981bb38a8cbef89e4fc9db68b4c48",
+      "Q4_K": "ff555674661598327f38423cf4e8ae1c3e99b291ec99c534c0130dc2672bc2fa"
+    },
+    "gpu": "NVIDIA RTX 5880 Ada Generation",
+    "kv": "f16",
+    "llama_cpp": "0c1f39a",
+    "offloaded_layers": 5,
+    "order": "alternating-pairs",
+    "parameters": 2885888,
+    "presets": [
+      "Q4_0",
+      "Q4_K"
+    ],
+    "profiler": {
+      "graph_trace": "node",
+      "nsys": "2023.4.4.54",
+      "trials": 1,
+      "warmup": false
+    },
+    "prompt_tokens": 128,
+    "requested_batch": 2048,
+    "requested_microbatch": 512,
+    "schema": "quantlab.gguf.pair.v1",
+    "source": "synthetic-llama-1301",
+    "threads": 1,
+    "trials": 7,
+    "unit": "ns",
+    "warmup_tokens": {
+      "default": [
+        128,
+        1
+      ],
+      "off": [
+        0,
+        0
+      ]
+    }
+  },
+  "sha256": {
+    "kernels.csv": "bcd53965fdc2d1a2fa38dafa00c8ab43346b43daac4bc0954f07ea6f624a08b8",
+    "timing.csv": "d0fb0ce34f858d4528005483e2c7b185004ce47305935b1ecde9f031d5b0b334"
+  }
+}

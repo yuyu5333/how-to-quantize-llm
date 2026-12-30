@@ -313,7 +313,7 @@ def verify(folder):
     print("Matched layouts, exact byte counts and mean KL within 0.005 nats.")
 
 
-def check_bench(row, payload):
+def check_bench(row, payload, reps=BENCH_REPS):
     expected = dict(
         build_commit="0c1f39a",
         backends="CUDA",
@@ -329,71 +329,84 @@ def check_bench(row, payload):
         n_depth=0,
     )
     require_same({k: row.get(k) for k in expected}, expected, "llama-bench settings")
-    if len(row["samples_ns"]) != BENCH_REPS or any(
+    if len(row["samples_ns"]) != reps or any(
         type(ns) is not int or ns <= 0 for ns in row["samples_ns"]
     ):
-        raise ValueError("expected seven positive CUDA durations")
+        raise ValueError("unexpected count or invalid CUDA durations")
     return gpu_name(row["gpu_info"])
+
+
+def check_effective(log, limits=("128", "64")):
+    if "offloaded 5/5 layers to GPU" not in log:
+        raise RuntimeError("could not verify GPU offload")
+    for key, values in {
+        "n_ctx": ["256"] * len(limits),
+        "n_batch": list(limits),
+        "n_ubatch": list(limits),
+        "flash_attn": ["disabled"] * len(limits),
+    }.items():
+        if re.findall(r"llama_context:\s+" + key + r"\s*=\s*(\w+)", log) != values:
+            raise ValueError(f"unexpected effective {key}")
+
+
+def benchmark_args(path, pp=128, tg=64, reps=BENCH_REPS, warmup=True):
+    cmd = [
+        "-m",
+        str(path),
+        "-p",
+        str(pp),
+        "-n",
+        str(tg),
+        "-ngl",
+        "99",
+        "-t",
+        "1",
+        "-r",
+        str(reps),
+        "-o",
+        "json",
+        "-v",
+    ]
+    if not warmup:
+        cmd.append("--no-warmup")
+    return cmd
+
+
+def measure(folder, tools, p, layout, *, warmup=True):
+    def signature(actual):
+        return actual.length, {t.name: (t.shape, t.kind) for t in actual.tensors}
+
+    with (folder / (p + ".gguf")).open("rb") as f:
+        if signature(Reader(f).read()) != signature(layout):
+            raise ValueError(f"unexpected benchmark file for {p}")
+    out, log = run(
+        folder,
+        tools / "llama-bench",
+        benchmark_args(p + ".gguf", warmup=warmup),
+        p + ".bench.log",
+        gpu=True,
+    )
+    tests = json.loads(out)
+    check_effective(log)
+    if [(r["n_prompt"], r["n_gen"]) for r in tests] != [(128, 0), (0, 64)]:
+        raise ValueError("unexpected benchmark tasks")
+    return [(check_bench(row, layout.payload), row) for row in tests]
+
+
+def select_one_device():
+    value = os.environ.get("CUDA_VISIBLE_DEVICES", "")
+    if not value or "," in value:
+        raise ValueError("select one GPU with CUDA_VISIBLE_DEVICES")
 
 
 def benchmark(folder, tools):
     """Use an explicit CUDA request only for timing, separate from CPU numerics."""
-    if len(
-        os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
-    ) != 1 or not os.environ.get("CUDA_VISIBLE_DEVICES"):
-        raise ValueError("select one GPU with CUDA_VISIBLE_DEVICES")
+    select_one_device()
     verify(folder)
     result = []
     device = None
-    layouts = {name: layout for name, layout, _ in replay(folder)}
-    for p in PRESETS:
-        with (folder / (p + ".gguf")).open("rb") as f:
-            physical = Reader(f).read()
-        expected = layouts[p]
-
-        def signature(layout):
-            return layout.length, {t.name: (t.shape, t.kind) for t in layout.tensors}
-
-        if signature(physical) != signature(expected):
-            raise ValueError(f"unexpected benchmark file for {p}")
-        out, log = run(
-            folder,
-            tools / "llama-bench",
-            [
-                "-m",
-                p + ".gguf",
-                "-p",
-                "128",
-                "-n",
-                "64",
-                "-ngl",
-                "99",
-                "-t",
-                "1",
-                "-r",
-                str(BENCH_REPS),
-                "-o",
-                "json",
-                "-v",
-            ],
-            p + ".bench.log",
-            gpu=True,
-        )
-        tests = json.loads(out)
-        if "offloaded 5/5 layers to GPU" not in log:
-            raise RuntimeError(f"could not verify GPU offload, inspect {p}.bench.log")
-        for key, values in {
-            "n_ctx": ["256", "256"],
-            "n_batch": ["128", "64"],
-            "n_ubatch": ["128", "64"],
-            "flash_attn": ["disabled", "disabled"],
-        }.items():
-            if re.findall(r"llama_context:\s+" + key + r"\s*=\s*(\w+)", log) != values:
-                raise ValueError(f"unexpected effective {key} for {p}")
-        if [(r["n_prompt"], r["n_gen"]) for r in tests] != [(128, 0), (0, 64)]:
-            raise ValueError("unexpected benchmark tasks")
-        for row in tests:
-            current = check_bench(row, expected.payload)
+    for p, layout, _ in replay(folder):
+        for current, row in measure(folder, tools, p, layout):
             if device is not None and current != device:
                 raise ValueError("GPU product changed during the run")
             device = current

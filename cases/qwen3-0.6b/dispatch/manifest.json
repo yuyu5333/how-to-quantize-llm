@@ -1,0 +1,62 @@
+{
+  "protocol": {
+    "batch": 1,
+    "boundary": [
+      15,
+      16,
+      17
+    ],
+    "contexts": [
+      128,
+      512
+    ],
+    "decode": 1,
+    "layer": "model.layers.0.mlp.down_proj",
+    "modes": [
+      "eager",
+      "graph"
+    ],
+    "orders": [
+      [
+        "V0",
+        "V6",
+        "V8"
+      ],
+      [
+        "V0",
+        "V8",
+        "V6"
+      ],
+      [
+        "V6",
+        "V0",
+        "V8"
+      ],
+      [
+        "V6",
+        "V8",
+        "V0"
+      ],
+      [
+        "V8",
+        "V0",
+        "V6"
+      ],
+      [
+        "V8",
+        "V6",
+        "V0"
+      ]
+    ],
+    "prefix": "fixed",
+    "quality_sha256": "5b416def9865ddefb66fb6c6ed4e1d844d8446d97d441e8d869a0bcfb9429687",
+    "schema": "quantlab.qwen3.dispatch.v1",
+    "seed": 0,
+    "trials": 8,
+    "warmup": 3
+  },
+  "sha256": {
+    "boundary.csv": "f0b16202eef192fca128c763da5d38195daa09415fcb4da935464f4ae2490230",
+    "step.csv": "51b93806a8921773542b398ce6b577607b95a7f8bbc0092591ce6fcab098fd31"
+  }
+}
