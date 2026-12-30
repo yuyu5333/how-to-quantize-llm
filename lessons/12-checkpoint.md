@@ -56,4 +56,6 @@ A serving engine needs a specific tensor layout, scale convention and loader. Th
 
 **Continue with real loaders.** [Read one GGUF directory](../cases/gguf/README.md) and check which layers stayed at higher precision. Then [change an EXL2 group allocation](../toolkits/exl2.md) without increasing the file size.
 
+**Finish the loop.** [Open seven Qwen3 packages in a new process](../cases/qwen3-0.6b/README.md#rebuild-the-models), then run one of them with dense and packed operators. What changes even when the file is identical?
+
 [Back to How to Quantize an LLM](../README.md)

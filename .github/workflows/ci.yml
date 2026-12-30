@@ -44,8 +44,7 @@ jobs:
           python -m quantlab.storage
           python -m quantlab.formats --format mxfp4 --peak 12.01
           python -m quantlab.mxfp4_boundary
-          python -m quantlab.cases all --check
-          make lowbit PYTHON=python
+          make audit PYTHON=python
           python -m quantlab.report --plot
           git diff --exit-code -- cases
       - name: Fit and reload the synthetic projections

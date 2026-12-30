@@ -135,4 +135,6 @@ At equal file size, Q4_K had lower KL and higher median prompt throughput, but l
 
 F16 had the highest median generation rate among these rows. No sampling, networking or end-to-end request latency is measured. Repeat on your intended model, machine and context before making a deployment choice.
 
+**Follow-up.** [Alternate the order of Q4_0 and Q4_K](pair/README.md), keep the first trial and inspect the actual matrix and vector kernels. Run `python3 -m quantlab.gguf_pair` to replay the separate measurements.
+
 [Build and run the experiments](../../toolkits/llama-cpp.md) · [Try mixed-bit EXL2 on one projection](../../toolkits/exl2.md) · [Return to the course](../../README.md)
