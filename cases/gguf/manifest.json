@@ -1,0 +1,73 @@
+{
+  "protocol": {
+    "backend": "CUDA",
+    "calibration": {
+      "chunks": 6,
+      "context": 64,
+      "projections": 29,
+      "seed": 1302
+    },
+    "comparison": {
+      "device": "cpu",
+      "predictions": 186,
+      "reference": "F16",
+      "seed": 1303
+    },
+    "context": 256,
+    "depth": 0,
+    "effective_batch_limits": [
+      128,
+      64
+    ],
+    "effective_microbatch_limits": [
+      128,
+      64
+    ],
+    "flash_attention": false,
+    "generation_tokens": 64,
+    "gpu": "NVIDIA RTX 5880 Ada Generation",
+    "kv": "f16",
+    "llama_cpp": "0c1f39a",
+    "offloaded_layers": 5,
+    "parameters": 2885888,
+    "presets": [
+      "F16",
+      "BF16",
+      "Q4_0",
+      "Q4_1",
+      "Q8_0",
+      "Q2_K",
+      "Q3_K",
+      "Q4_K",
+      "Q5_K",
+      "Q6_K",
+      "IQ1_S",
+      "IQ2_XXS",
+      "IQ3_XXS",
+      "IQ4_XS",
+      "Q4_K_S",
+      "Q4_K_M",
+      "Q4_K_M-no-imatrix",
+      "Q4_K_M-stock",
+      "IQ1_S-stock"
+    ],
+    "prompt_tokens": 128,
+    "requested_batch": 2048,
+    "requested_microbatch": 512,
+    "schema": "quantlab.gguf.v1",
+    "source": "synthetic-llama-1301",
+    "threads": 1,
+    "trials": 7,
+    "unit": "ns",
+    "warmup_tokens": [
+      128,
+      1
+    ]
+  },
+  "sha256": {
+    "q4k.json": "6b5a977ab58d079959a7589d8ea7726c29dd1904e398a402a88e24e3d23f0572",
+    "runs.csv": "ebf845e9d53e13e7496ec7a5549927975f91b4719fc089729fb505ddeac9f5c8",
+    "tensors.csv": "a4482a0640066950734b52b9f60afab9fa7a063622adcad4db513b54ba37374e",
+    "timing.csv": "6155dfeddc344f481166ffdd6633fdbdfeac8009eb34d09f2cbbda14314f5851"
+  }
+}

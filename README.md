@@ -6,7 +6,7 @@
 
 This guide follows the same question from a single dot product to a packed checkpoint. Each lesson gives you a number to predict, a small experiment to run or a real export to inspect.
 
-[Run the first experiment](#run-your-first-experiment) · [Compare formats](#compare-quantization-formats) · [GGUF and EXL2](#local-inference-with-gguf-and-exl2) · [Extreme low-bit experiments](#extreme-low-bit-quantization) · [Methods and research](research/README.md) · [Choose a toolkit](#choose-a-quantization-toolkit) · [Public configurations](models/README.md) · [27B package arithmetic](cases/qwen-27b/README.md)
+[First experiment](#run-your-first-experiment) · [Qwen3 V0–V8](#quantize-a-trained-model) · [Compare formats](#compare-quantization-formats) · [GGUF and EXL2](#local-inference-with-gguf-and-exl2) · [Extreme low-bit experiments](#extreme-low-bit-quantization) · [Research](research/README.md) · [Toolkits](#choose-a-quantization-toolkit) · [Public configurations](models/README.md) · [Audit a run](#how-to-audit-an-experiment)
 
 ![Qwen3.8-27B full package size in GiB and top-1 agreement with BF16 for BF16, FP8 and AWQ NVFP4](cases/qwen-27b/comparison.svg)
 
@@ -35,6 +35,23 @@ The last input is zero. Its weight still sets the scale for the entire row. Watc
 
 Try `python3 -m quantlab --group-size 2`. Here the INT4 row grows from 8 to 12 bytes and the absolute error rises from 0 to 0.0178. [Work through the rounding](lessons/02-grouping.md).
 
+## Quantize a trained model
+
+**Three four-bit files have the same size. Which one predicts the next token better?** The [Qwen3-0.6B lab](cases/qwen3-0.6b/README.md) follows one public checkpoint from BF16 through INT8, grouped INT4, clipping, activation-aware scaling, GPTQ, reload and native inference. All scores use the same 298,493 WikiText-2 targets.
+
+| Question | Controlled comparison |
+| --- | --- |
+| Can a different rounding rule improve quality at the same size? | [V3 → V6](cases/qwen3-0.6b/methods.md) keeps the scales and 549,867,745-byte packages fixed. Perplexity falls from 40.876 to 32.153. |
+| Do better calibration results guarantee better test results? | [V4 → V5](cases/qwen3-0.6b/methods.md#where-the-local-objective-breaks-down) improves local output error for 188 projections, but test perplexity rises. |
+| Does keeping the weights packed save time? | [V6 → V8](cases/qwen3-0.6b/performance.md) uses one file. On an RTX 5880 Ada, 512-token prefill uses about half the peak allocated memory and takes 14.17 → 23.06 ms. |
+
+```bash
+# Recompute the Qwen3 tables and check the inference chart offline.
+make qwen3
+```
+
+[Run V0–V8 from public weights](cases/qwen3-0.6b/README.md#rebuild-the-models) · [Inspect a 16-to-17-row kernel change](cases/qwen3-0.6b/performance.md)
+
 ## Five model case studies
 
 | Model | Experiment | What to check |
@@ -45,7 +62,7 @@ Try `python3 -m quantlab --group-size 2`. Here the INT4 row grows from 8 to 12 b
 | [Kimi-K2.5](cases/kimi-k2.5/README.md) | Packed INT4 conversion | Trace a one-code difference through two rounds of quantization. |
 | [MiniMax-M3](cases/minimax-m3/README.md) | Fixed routing and FP8 activations | Separate the cost of 128 stored experts from four active experts. |
 
-Qwen uses archived measurements. The other four cases use **pinned public configurations and synthetic inputs**. Their tables describe small arithmetic experiments or projected payloads. They cannot establish model accuracy, speed or GPU memory use.
+The 27B case uses archived measurements. The other four cases use **pinned public configurations and synthetic inputs**. Their tables describe small arithmetic experiments or projected payloads. They cannot establish model accuracy, speed or GPU memory use.
 
 ```bash
 # Recompute the four synthetic studies and compare their saved outputs.
@@ -57,7 +74,7 @@ python3 -m quantlab.report
 
 **What does `--check` verify?** For each synthetic case it checks local assumptions, two CSV files, the SVG chart, the main results table and the source link. Run one with `deepseek`, `glm`, `kimi` or `minimax` in place of `all`. Use `--write` to replace its CSV files and chart. To check the excerpt against a publisher file, see [configuration checks](#before-converting-a-checkpoint).
 
-The Qwen report only summarizes saved measurements. The repository omits the original samples and model weights, so it cannot replay those forward passes.
+The 27B report only summarizes saved measurements. The repository omits the original samples and model weights, so it cannot replay those forward passes. The separate Qwen3-0.6B lab above can be rebuilt from its public inputs.
 
 <a id="compare-the-floating-point-formats"></a>
 
@@ -131,6 +148,8 @@ python3 -m quantlab.exl2
 ```
 
 Compare `pp128` (prompt processing) with `tg64` (generation). Which median changes direction? [Check the range of the seven trials](cases/gguf/README.md#does-a-smaller-file-decode-faster) before drawing a conclusion.
+
+**Follow the kernels.** A [six-block Q4_0 versus Q4_K comparison](cases/gguf/pair/README.md) reverses file order, checks the first sample with and without warmup, and identifies matrix and vector kernels in separate Nsight traces.
 
 These commands replay saved results offline. To generate new measurements, [build the pinned llama.cpp tools](toolkits/llama-cpp.md) or [run the EXL2 CUDA packer](toolkits/exl2.md). The GGUF lab uses a synthetic untrained model. The EXL2 lab measures one matrix. Their error metrics answer different questions.
 
@@ -218,6 +237,19 @@ Look for symmetric INT4 weights, groups of 32 and six exclusion rules. The excer
 - **[Which layer gets the extra scales?](cases/coverage.md)** · Allocate a 47-byte budget between two synthetic INT4 layers.
 - **[Can a closer vector give a worse sum?](cases/deployment.md)** · See how rounding errors cancel in a four-number example.
 
+## How to audit an experiment
+
+```bash
+# Offline, from the repository root. No CUDA or downloaded checkpoints required.
+make audit
+```
+
+1. **Check the denominator.** Compare identical tensors, samples and token positions. A partial GGUF timing file needs an explicit `--partial` flag. [Try a missing or duplicated row](cases/gguf/README.md#audit-a-run).
+2. **Check the artifact.** Count a shared tensor once in every variant. Include scales, headers and auxiliary files. Check the [freshly loaded weights](cases/qwen3-0.6b/methods.md#v7--follow-two-codes-through-a-byte) before scoring.
+3. **Check the execution.** Separate prompt processing, cached decoding and isolated kernels. Retain every recorded trial. Compare ratios within matched blocks. [Inspect the GPU evidence](cases/qwen3-0.6b/performance.md).
+
+The GGUF and Qwen3 manifests tie public settings to SHA-256 file digests. Offline checks catch changed files, incomplete records and stale result tables. They cannot authenticate the source of a measurement or establish performance on another machine. The individual labs explain how to collect fresh evidence.
+
 ## Reproduce and verify
 
 The `make` shortcuts require Make. For the test suite you can also run `python3 -m unittest discover -s tests -v`. A standard-library environment skips the optional checkpoint and projection tests.
@@ -230,8 +262,10 @@ The `make` shortcuts require Make. For the test suite you can also run `python3 
 | `make synthetic` | Reproduce both short exercises |
 | `make cases` | Verify the four public-configuration experiments offline |
 | `make lowbit` | Replay GGUF, EXL2 and extreme low-bit records offline |
-| `make report` | Recompute the archived Qwen metrics from grouped measurements |
-| `python3 -m quantlab.report --plot` | Regenerate the chart |
+| `make qwen3` | Verify Qwen3-0.6B model, layer and inference records |
+| `make audit` | Run the offline case checks and compare the new result tables with their records |
+| `make report` | Recompute the archived Qwen 27B metrics from grouped measurements |
+| `python3 -m quantlab.report --plot` | Regenerate the 27B chart |
 | `make test` | Run the unit tests. The [checkpoint lab](lessons/12-checkpoint.md) adds optional dependencies. |
 
-The experiment-by-experiment approach was inspired by [how-to-optimize-gemm](https://github.com/tpoisonooo/how-to-optimize-gemm).
+The experiment-by-experiment approach was inspired by [how-to-optimize-gemm](https://github.com/tpoisonooo/how-to-optimize-gemm). The matched controls and boundary studies also draw on [BBuf's CUDA experiments](https://github.com/BBuf/how-to-optim-algorithm-in-cuda).

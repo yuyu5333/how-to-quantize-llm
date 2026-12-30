@@ -7,9 +7,26 @@ A **Q4_K block** stores 256 weights in 144 bytes, or **4.5 bits per weight** (bp
 python3 -m quantlab.gguf
 # Recompute median throughput and the range across seven trials.
 python3 -m quantlab.gguf --timing
+# Check all four archived files against their manifest.
+python3 -m quantlab.gguf --audit
 ```
 
 [Run the native conversions, reloads and GPU benchmark](../../toolkits/llama-cpp.md) · [Measured sizes and KL](runs.csv) · [Tensor types](tensors.csv) · [Raw timings](timing.csv)
+
+## Audit a run
+
+The [manifest](manifest.json) binds the tensor map, size and KL ledger, saved block and raw timing file to one protocol. The archived manifest was assembled from the original settings and files. The native driver writes one for each new benchmark. SHA-256 catches a changed file when the manifest is unchanged. It cannot independently authenticate the author or prove how measurements were made.
+
+The timing reader expects each of 19 presets exactly once for prompt processing and once for generation. Row order can change. Two copies of the same task cannot stand in for a missing task even when the row count is 38. An intentional subset needs `--partial`. It still needs recognized keys, unique rows and seven positive nanosecond samples per task.
+
+```bash
+# From the repository root, retain one preset and its two tasks.
+mkdir -p outputs
+head -n 3 cases/gguf/timing.csv > outputs/subset.csv
+python3 -m quantlab.gguf --timing outputs/subset.csv --partial
+```
+
+The summary checks the timing structure. The complete audit also checks the file hashes, run settings, layouts and saved Q4_K decode. It needs the original byte order of each file and accepts only the full sweep.
 
 ## Read the file from the outside in
 
@@ -117,5 +134,7 @@ python3 -m quantlab.gguf --compare Q4_0 Q4_K
 At equal file size, Q4_K had lower KL and higher median prompt throughput, but lower median generation throughput. The seven generation measurements ranged from 4,865.5 to 5,687.7 tokens/s for Q4_0 and 4,759.0 to 5,569.5 for Q4_K. Those ranges overlap. The timing logs alone cannot establish a stable speed advantage or identify the kernel responsible.
 
 F16 had the highest median generation rate among these rows. No sampling, networking or end-to-end request latency is measured. Repeat on your intended model, machine and context before making a deployment choice.
+
+**Follow-up.** [Alternate the order of Q4_0 and Q4_K](pair/README.md), keep the first trial and inspect the actual matrix and vector kernels. Run `python3 -m quantlab.gguf_pair` to replay the separate measurements.
 
 [Build and run the experiments](../../toolkits/llama-cpp.md) · [Try mixed-bit EXL2 on one projection](../../toolkits/exl2.md) · [Return to the course](../../README.md)

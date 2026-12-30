@@ -1,0 +1,5 @@
+preset,phase,type_id,mmq,fixup,mmvq,launches
+Q4_0,pp128,2,25,25,3,142
+Q4_0,tg64,2,0,0,1600,5504
+Q4_K,pp128,12,25,25,3,142
+Q4_K,tg64,12,0,0,1600,5504

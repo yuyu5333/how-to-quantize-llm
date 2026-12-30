@@ -31,4 +31,6 @@ For a fair AWQ and GPTQ comparison, keep the calibration examples and their orde
 
 **Try both on one layer.** The [three-bit comparison](../cases/extreme/README.md#run-one-method) keeps the grid and inputs fixed. Compare GPTQ with RTN at identical file sizes, then locate the extra AWQ scales in the [byte ledger](../cases/extreme/fields.csv).
 
+**Now check a trained model.** On [Qwen3-0.6B](../cases/qwen3-0.6b/methods.md#where-the-local-objective-breaks-down), compare the local objective on 196 matrices with held-out perplexity. Predict which moves when every projection gets an equal vote.
+
 [Next · Decode a floating-point nibble](07-nvfp4.md) · [Guide](../README.md)
